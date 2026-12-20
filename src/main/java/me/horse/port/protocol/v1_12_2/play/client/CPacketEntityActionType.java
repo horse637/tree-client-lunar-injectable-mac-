@@ -1,0 +1,5 @@
+package me.horse.port.protocol.v1_12_2.play.client;
+
+public enum CPacketEntityActionType {
+    START_SNEAKING, STOP_SNEAKING, STOP_SLEEPING, START_SPRINTING, STOP_SPRINTING, START_RIDING_JUMP, STOP_RIDING_JUMP, OPEN_INVENTORY, START_FALL_FLYING;
+}

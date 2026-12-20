@@ -117,7 +117,7 @@ public abstract class TreeScreen extends GuiScreen {
     }
 
     @Override
-    protected void keyTyped(char c, int key) {
+    public void keyTyped(char c, int key) {
         if (closing || KeyBinder.handle(key) || key(c, key)) return;
         if (key == Keyboard.KEY_ESCAPE || key == gui.getKey()) close();
     }
