@@ -14,6 +14,7 @@ import me.horse.core.event.events.StrafeEvent;
 import me.horse.mixin.IAccessorEntityPlayerSP;
 import me.horse.mixin.IAccessorMinecraft;
 import me.horse.core.module.Module;
+import me.horse.core.property.properties.BooleanProperty;
 import me.horse.core.property.properties.FloatProperty;
 import me.horse.core.property.properties.ModeProperty;
 import net.minecraft.client.Minecraft;
@@ -31,8 +32,11 @@ public class Timer extends Module {
     private double savedMotionY = 0.0;
     private double savedMotionZ = 0.0;
     private int cancelledPackets = 0;
-    public final ModeProperty mode = new ModeProperty("mode", 0, new String[]{"VANILLA", "HYPIXEL"});
-    public final FloatProperty speed = new FloatProperty("speed", 1.0F, 0.0F, 10.0F, () -> this.mode.getValue() == 0);
+    public final ModeProperty mode = new ModeProperty("mode", 0, new String[]{"VANILLA", "HYPIXEL"}, () -> false);
+    public final FloatProperty speed = new FloatProperty("speed", 2.0F, 0.1F, 10.0F);
+    public final BooleanProperty mousePressed = new BooleanProperty("mouse-pressed", false);
+    public final BooleanProperty damage = new BooleanProperty("damage", false);
+    public final BooleanProperty falling = new BooleanProperty("falling", false);
 
     public Timer() {
         super("Timer", false, 0);
@@ -47,7 +51,10 @@ public class Timer extends Module {
         if (!this.isEnabled() || this.mode.getValue() != 0) {
             return;
         }
-        if (mc.currentScreen != null) {
+        boolean gated = (this.mousePressed.getValue() && !me.horse.core.util.PlayerUtil.isAttacking())
+                || (this.damage.getValue() && mc.thePlayer.hurtTime == 0)
+                || (this.falling.getValue() && (mc.thePlayer.onGround || mc.thePlayer.motionY >= 0.0));
+        if (mc.currentScreen != null || gated) {
             this.onDisabled();
             return;
         }

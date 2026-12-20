@@ -16,7 +16,7 @@ import java.io.File;
 public final class Tree {
     public static final String MOD_ID = "tree";
     public static final String NAME = "Tree";
-    public static final String VERSION = "0.11.1";
+    public static final String VERSION = "0.12.0";
     public static final Logger LOGGER = LogManager.getLogger(NAME);
 
     private static Tree instance;
@@ -43,6 +43,7 @@ public final class Tree {
         // engine stays off until its modules are worth turning on one at a time
         // startEngine();
         moduleManager.init();
+        configManager.installPreset("blatant", "/tree/presets/blatant.json");
         configManager.load(ConfigManager.DEFAULT_PROFILE);
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {

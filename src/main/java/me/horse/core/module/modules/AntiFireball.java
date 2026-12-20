@@ -38,12 +38,17 @@ public class AntiFireball extends Module {
     private final ArrayList<EntityFireball> ignoredFireballs = new ArrayList<>();
     private EntityFireball target = null;
 
-    public final FloatProperty range = new FloatProperty("range", 5.0F, 3.0F, 8.0F);
+    private static final double HIT_RANGE = 4.5;
     public final IntProperty fov = new IntProperty("fov", 360, 1, 360);
-    public final BooleanProperty rotations = new BooleanProperty("rotations", true);
-    public final BooleanProperty swing = new BooleanProperty("swing", true);
-    public final ModeProperty moveFix = new ModeProperty("move-fix", 1, new String[]{"NONE", "SILENT", "STRICT"});
-    public final ModeProperty showTarget = new ModeProperty("show-target", 0, new String[]{"NONE", "DEFAULT", "HUD"});
+    public final FloatProperty range = new FloatProperty("range", 20.0F, 3.0F, 30.0F);
+    public final BooleanProperty disableWhileFlying = new BooleanProperty("disable-while-flying", false);
+    public final BooleanProperty disableWhileScaffold = new BooleanProperty("disable-while-scaffold", false);
+    public final BooleanProperty rotateWithBlocks = new BooleanProperty("rotate-with-blocks", false);
+    public final BooleanProperty rotateWithProjectiles = new BooleanProperty("rotate-with-projectiles", false);
+    public final BooleanProperty silentSwing = new BooleanProperty("silent-swing", false);
+    public final BooleanProperty rotations = new BooleanProperty("rotations", true, () -> false);
+    public final ModeProperty moveFix = new ModeProperty("move-fix", 1, new String[]{"NONE", "SILENT", "STRICT"}, () -> false);
+    public final ModeProperty showTarget = new ModeProperty("show-target", 0, new String[]{"NONE", "DEFAULT", "HUD"}, () -> false);
 
     public AntiFireball() {
         super("AntiFireball", false, 0);
@@ -53,12 +58,12 @@ public class AntiFireball extends Module {
         if (fireball.getEntityBoundingBox().hasNaN()) {
             return false;
         }
-        return RotationUtil.distanceToEntity(fireball) <= this.range.getValue().doubleValue() + 3.0
+        return RotationUtil.distanceToEntity(fireball) <= this.range.getValue().doubleValue()
                 && RotationUtil.angleToEntity(fireball) <= this.fov.getValue().floatValue();
     }
 
     private void performSwing() {
-        if (this.swing.getValue()) {
+        if (!this.silentSwing.getValue()) {
             mc.thePlayer.swingItem();
         } else {
             PacketUtil.sendPacket(new C0APacketAnimation());
@@ -101,10 +106,18 @@ public class AntiFireball extends Module {
         if (!this.isEnabled() || !TeamUtil.isEntityLoaded(this.target)) {
             return;
         }
+        if (this.disableWhileFlying.getValue() && mc.thePlayer.capabilities.isFlying) {
+            return;
+        }
+        if (this.disableWhileScaffold.getValue() && Core.moduleManager.modules.get(Scaffold.class).isEnabled()) {
+            return;
+        }
+        if (RotationUtil.distanceToEntity(this.target) > HIT_RANGE + 3.0) {
+            return;
+        }
         if (this.rotations.getValue()
-                && !ItemUtil.isHoldingBlock()
-                && !ItemUtil.isHoldingBow()
-                && !ItemUtil.isHoldingFireball()) {
+                && (this.rotateWithBlocks.getValue() || !ItemUtil.isHoldingBlock())
+                && (this.rotateWithProjectiles.getValue() || !ItemUtil.isHoldingBow() && !ItemUtil.isHoldingFireball())) {
             float lastYaw = event.getLastYaw();
             float lastPitch = event.getLastPitch();
             float[] targetRotations = RotationUtil.getRotationsToBox(this.target.getEntityBoundingBox());
@@ -120,7 +133,7 @@ public class AntiFireball extends Module {
                 && !Core.packetStateTracker.digging
                 && !Core.packetStateTracker.placing) {
             this.performSwing();
-            if (RotationUtil.distanceToEntity(this.target) <= this.range.getValue().doubleValue()) {
+            if (RotationUtil.distanceToEntity(this.target) <= HIT_RANGE) {
                 PacketUtil.sendPacket(new C02PacketUseEntity(this.target, C02PacketUseEntity.Action.ATTACK));
                 PlayerUtil.attackEntity(this.target);
             }

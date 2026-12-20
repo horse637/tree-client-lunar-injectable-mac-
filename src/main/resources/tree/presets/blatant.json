@@ -1,0 +1,1733 @@
+{
+  "configVersion": 39,
+  "clickGuiKey": 12,
+  "guiAdvanced": true,
+  "HUD": {
+    "enabled": true,
+    "key": 0,
+    "hud": true,
+    "settings": {
+      "Watermark": false,
+      "ModuleList": true,
+      "ListStyle": "Two-tone",
+      "ListBackground": "Panel",
+      "ListBgOpacity": 90.0,
+      "ListShadow": true,
+      "ListOrder": "Width",
+      "ListSuffix": true,
+      "ListSuffixForm": "Brackets",
+      "ListAnimation": "Glide",
+      "ListAnimSpeed": 16.0,
+      "ListAnimTime": 240.0,
+      "ListEasing": "Smooth",
+      "ListLine": "None",
+      "ListLineWidth": 1.0,
+      "ListPadding": 0.0,
+      "ListGlow": false,
+      "ListGlowRadius": 2.0,
+      "ListGlowOffset": 1.0,
+      "ListGlowStrength": 2.5,
+      "ListGlowFrom": "Accent",
+      "ListGlowColour": "#3FD3E0",
+      "ListNoSpaces": false,
+      "ListHideRender": false,
+      "ListHideUtility": false,
+      "ListNameFrom": "Accent",
+      "ListNameColour": "#3FD3E0",
+      "ListSuffixFrom": "Text",
+      "ListSuffixColour": "#EEF1F2",
+      "SmoothFont": false,
+      "Font": "system",
+      "FontWeight": "Bold",
+      "TextSize": 11.0,
+      "Opacity": 90.0,
+      "Panels": true,
+      "Style": "Glass",
+      "Version": true,
+      "Edition": true,
+      "WatermarkColour": "Theme",
+      "WatermarkColour1": "#5CC8FF",
+      "WatermarkColour2": "#B06CFF",
+      "WatermarkBackground": true,
+      "MediaCovers": true,
+      "MediaCoverSide": "Left",
+      "MediaLines": "Two",
+      "MediaOrder": "Title first",
+      "MediaAlign": "Left",
+      "MediaSource": false,
+      "MediaTime": "Elapsed and total",
+      "MediaBar": false,
+      "MediaBarFrom": "Accent",
+      "MediaBarColour": "#3FD3E0",
+      "MediaTitleFrom": "Text",
+      "MediaTitleColour": "#EEF1F2",
+      "MediaSecondFrom": "Dim",
+      "MediaSecondColour": "#7F8890",
+      "MediaBackground": "Panel",
+      "MediaBgColour": "#15181D",
+      "MediaFont": "Follow",
+      "MediaButtons": true,
+      "MediaVisualiser": "Bars",
+      "MediaVisFrom": "Accent",
+      "MediaVisColour": "#3FD3E0",
+      "MediaPulse": true,
+      "MediaLyrics": true,
+      "MediaLyricsStyle": "Karaoke",
+      "MediaLyricsLines": "Two",
+      "MediaLyricsSide": "Below",
+      "MediaLyricsSize": 1.0,
+      "MediaLyricsFrom": "Accent",
+      "MediaLyricsColour": "#3FD3E0",
+      "MediaLyricsOffset": 0.0,
+      "MediaCoverSize": "Large",
+      "MediaTitle": true,
+      "MediaArtist": true,
+      "MediaHidePaused": false,
+      "EditKey": 0,
+      "GlassLook": false,
+      "GlassAccent": "Theme",
+      "GlassAccentColour": "#5AC8FF",
+      "GlassAccentColour2": "#B07CFF",
+      "GlassTint": "#0A0F1C",
+      "GlassTintOpacity": 62.0,
+      "GlassOutline": true,
+      "GlassOutlineOpacity": 70.0,
+      "GlassGlow": 5.0,
+      "GlassRoundness": 5.0,
+      "GlassTitles": "Centred",
+      "GlassFont": "inter-medium",
+      "GlassMotion": "Subtle",
+      "GlassFlowSpeed": 3.0,
+      "Keybinds": false,
+      "KeybindsShow": "All bound",
+      "KeybindsSort": "Name"
+    }
+  },
+  "Interface": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "MenuKey": 12,
+      "PanelsAccentCycle": true,
+      "PanelsOpacity": 0.76,
+      "PanelsMark": true,
+      "PanelsMarkParticles": true,
+      "HDFont": false,
+      "HDFontScale": 1.0,
+      "HDFontChat": true,
+      "HDFontTab": true,
+      "HDFontScoreboard": false,
+      "HDFontTitles": true,
+      "HDFontForce": false,
+      "HDFontMenus": true,
+      "PanicKey": 0,
+      "AccentMode": "Static",
+      "RGB": false,
+      "RGBSpeed": 3.7,
+      "AccentIntensity": 50.0,
+      "AccentSpread": 50.0,
+      "GradientColour": "#8C6CFF",
+      "AnimatedChatPrefix": true,
+      "Hue": 192.0,
+      "Saturation": 83.0,
+      "Brightness": 96.0,
+      "HideEnhancements": false,
+      "Accent": "#2ACDF6",
+      "Background": "#000000",
+      "Panel": "#0A0A0A",
+      "Text": "#F0F0F0",
+      "Muted": "#8F8F8F"
+    }
+  },
+  "GuildScan (1)": {
+    "enabled": false,
+    "key": 0,
+    "hud": false,
+    "settings": {}
+  },
+  "WaterSourceESP": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {}
+  },
+  "PlayerESP": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "Hitboxes": true,
+      "HitboxesKey": 0,
+      "HitboxesStyle": "Full",
+      "HitboxesGlow": true,
+      "HitboxesGlowSize": 0.15,
+      "HitboxesGlowStrength": 20.0,
+      "HitboxesSelf": false,
+      "HitboxesTeamColours": true,
+      "HitboxesRGB": false,
+      "HitboxesRGBSpeed": 1.0,
+      "HitboxesTeamColourMode": "Real",
+      "HitboxesFollowAccent": true,
+      "HitboxesTeamColour": "#40FF60",
+      "HitboxesEnemyColour": "#FF4040",
+      "HitboxesThroughWalls": true,
+      "HitboxesSkipNPCs": true,
+      "HitboxesEyeLine": false,
+      "HitboxesLineWidth": 1.0,
+      "HitboxesGlowLayers": 5.0,
+      "HitboxesGlowAdditive": true,
+      "HitboxesCornerReach": 0.28,
+      "HitboxesKeepFarVisible": true,
+      "HitboxesInGameOnly": true,
+      "HitboxesRange": 512.0,
+      "Outline": true,
+      "OutlineKey": 0,
+      "OutlineGlow": true,
+      "OutlineGlowSize": 0.25,
+      "OutlineGlowStrength": 80.0,
+      "OutlineSelf": false,
+      "OutlineTeamColours": true,
+      "OutlineRGB": false,
+      "OutlineRGBSpeed": 1.0,
+      "OutlineTeamColourMode": "Real",
+      "OutlineFollowAccent": true,
+      "OutlineTeamColour": "#40FF60",
+      "OutlineEnemyColour": "#FF4040",
+      "OutlineThroughWalls": true,
+      "OutlineThroughArmour": true,
+      "OutlineFillThroughWalls": true,
+      "OutlineSkipNPCs": true,
+      "OutlineLineWidth": 2.0,
+      "OutlineGlowLayers": 3.0,
+      "OutlineGlowAdditive": true,
+      "OutlineInGameOnly": false,
+      "OutlineRange": 192.0,
+      "CustomColour": false,
+      "Colour": "#3FD0E0",
+      "CustomSelfColour": false,
+      "SelfColour": "#FFD84A"
+    }
+  },
+  "NoHitDelay": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {}
+  },
+  "DelayRemover": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "Hitreg17": true,
+      "RemoveJumpTicks": true
+    }
+  },
+  "HeadHitter": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {
+      "Key": 0,
+      "Extend": false,
+      "Speed": 15.0,
+      "Distance": 4.0,
+      "Jump": false
+    }
+  },
+  "AutoLadder": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {
+      "MinimumFallDistance": 5.0,
+      "OnlyWhileHoldingLadder": true
+    }
+  },
+  "CombatSettings": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "HittableHurtTime": 3.0,
+      "DefaultTheme": "Aurora",
+      "MiddleClickFriends": false,
+      "SetChatAsInventory": false,
+      "ShowHealthAsHearts": false,
+      "ShowHeartSymbol": true,
+      "Axe": false,
+      "Enchanted": false,
+      "Fist": false,
+      "Hoe": false,
+      "Rod": true,
+      "Shovel": false,
+      "Stick": true,
+      "AimClosestPoint": 100.0,
+      "RotateBody": true,
+      "FullBody": false,
+      "MovementFix": true,
+      "JitterYaw": 0.0,
+      "TimeMultiplier": 1.0,
+      "Sprint": true,
+      "DisableBackwards": true,
+      "DisplayText": false,
+      "Rainbow": false,
+      "SprintText": "",
+      "Friends": "",
+      "Enemies": ""
+    }
+  },
+  "PartyNotifier": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "AntiCheatAlerts": true,
+      "PartyAlerts": false,
+      "ShowPrefix": false,
+      "CheatMessage": "#player failed #check",
+      "PartyMessage": "Warning: party of #amount joined",
+      "CooldownMs": 2500.0,
+      "AllAlerts": false
+    }
+  },
+  "AntiMisplace": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "Alert": true,
+      "BedwarsOnly": true,
+      "OwnBedOnly": true,
+      "Radius": 1.0
+    }
+  },
+  "Velocity": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "Mode": "HardReset",
+      "ResetChance": 100.0,
+      "DelayChance": 85.0,
+      "DistanceToTarget": 5.3,
+      "MaximumDelay": 150.0,
+      "RequireMouseDown": false,
+      "RequireMovingForward": false,
+      "RequireAim": false,
+      "Delay": false,
+      "InAir": false,
+      "LookingAtPlayer": false,
+      "RequireLeftMouse": false,
+      "RestrictHeldItem": false,
+      "WhitelistedItems": "",
+      "EdgeSafety": true,
+      "DirectionCheck": false,
+      "SprintResetSync": false,
+      "TickTiming": true
+    }
+  },
+  "MurdererFinder": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {
+      "Mode": "3D",
+      "Render": "Full",
+      "NameIcons": true,
+      "Hud": true,
+      "ChatAlerts": true,
+      "PingSound": true,
+      "FindMurderers": true,
+      "FindDetectives": true,
+      "BowESP": true
+    }
+  },
+  "Indicators": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "RenderArrows": true,
+      "RenderEnderPearls": true,
+      "RenderFireballs": true,
+      "Arrow": "Caret",
+      "CircleRadius": 40.0,
+      "ItemColors": true,
+      "RenderItem": true,
+      "RenderOnlyThreats": true
+    }
+  },
+  "BreakProgress": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "Mode": "Percentage",
+      "ShowManual": true,
+      "FadeIn": true,
+      "FadeOut": false,
+      "Colour": "White",
+      "CustomColour": "#3FD0E0",
+      "GradientColours": "Theme",
+      "GradientColour1": "#3FD0E0",
+      "GradientColour2": "#8C6CFF",
+      "GradientSpeed": 1.0,
+      "Style": "Shadow",
+      "SmoothFont": false,
+      "Size": 1.0,
+      "ProgressBar": "Off",
+      "Position": "On block"
+    }
+  },
+  "InvWalk": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {
+      "Mode": "Vanilla",
+      "StopOnInteract": "Full",
+      "StopDuration": 100.0,
+      "OtherContainers": "Full"
+    }
+  },
+  "Stasis": {
+    "enabled": false,
+    "key": 19,
+    "hud": true,
+    "settings": {
+      "HypixelMode": true,
+      "ShiftPlaceThroughWalls": false
+    }
+  },
+  "AntiCheat": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "Violations": 3.0,
+      "SkipTeammates": true,
+      "OnlyInGames": true,
+      "Range": 0.0,
+      "EveryFlag": false,
+      "FlagSound": true,
+      "SoundName": "LevelUp",
+      "SoundVolume": 1.0,
+      "SoundPitch": 1.0,
+      "AutoBlock": false,
+      "NoSlow": true,
+      "LegitScaffold": true,
+      "DecayTicks": 60.0,
+      "Nuker": true,
+      "Scaffold": true,
+      "AimAssist": false,
+      "AutoClicker": false,
+      "Blink": false,
+      "FastMine": false,
+      "NoFall": false,
+      "Protocol": false,
+      "ChatAlerts": true
+    }
+  },
+  "LongJump": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {
+      "Mode": "Vanilla",
+      "HorizontalBoost": 0.0,
+      "VerticalMotion": 0.0,
+      "MotionTicks": 1.0,
+      "AddMotion": false,
+      "AllowStrafe": false,
+      "InvertYaw": false,
+      "Jump": true,
+      "StopMotionOnDisable": false
+    }
+  },
+  "HideFromRecordings": {
+    "enabled": false,
+    "key": 0,
+    "hud": false,
+    "settings": {}
+  },
+  "NullMove": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {}
+  },
+  "Backtrack": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "TargetDistanceMin": 2.0,
+      "TargetDistanceMax": 5.0,
+      "MaximumDelay": 85.0,
+      "MaximumHurtTime": 500.0,
+      "Cooldown": 0.0,
+      "DisableWhenHit": false,
+      "ShowRealPosition": false,
+      "IndicatorColour": "#FCFCFC",
+      "LineWidth": 1.0,
+      "Filled": false,
+      "ApplyHeadRotation": true,
+      "MousePressed": false,
+      "HoldingWeapon": false
+    }
+  },
+  "HitSelect": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {
+      "Pause": 150.0,
+      "OnlyInCombo": 0.0,
+      "DisableOnLowHealth": true,
+      "FakeSwing": false,
+      "ForceFirstHit": false,
+      "OnlyCriticalHits": false,
+      "OnlyWhileJumping": false,
+      "ResetComboOnSwap": true,
+      "ResetOnDamage": true,
+      "Manual": true,
+      "AutoClicker": true,
+      "KillAura": true
+    }
+  },
+  "AntiFireball": {
+    "enabled": false,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "FOV": 360.0,
+      "Range": 20.0,
+      "DisableWhileFlying": false,
+      "DisableWhileScaffold": false,
+      "RotateWithBlocks": false,
+      "RotateWithProjectiles": false,
+      "SilentSwing": false
+    }
+  },
+  "AutoChest": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {
+      "Delay": 100.0,
+      "StartDelay": 100.0,
+      "EnderChest": true,
+      "TeamChest": false,
+      "Iron": true,
+      "Gold": true,
+      "Diamonds": true,
+      "Emeralds": true,
+      "DumpKey": 0,
+      "TakeKey": 0,
+      "ShowMoved": true
+    }
+  },
+  "ThreatReport": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "AutoReport": true,
+      "ReportTo": "HUD",
+      "HudRows": 3.0,
+      "TeamColours": "Team",
+      "InGameOnly": false,
+      "WaitForStats": true,
+      "ReportDelay": 3.0,
+      "SettleLimit": 12.0
+    }
+  },
+  "FireballPearl": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {
+      "RealRotations": false
+    }
+  },
+  "AntiBot": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "DelaySpawn": 0.0,
+      "DisableInDuels": true,
+      "DelayRespawn": 0.0,
+      "PitSpawn": 79.0,
+      "FilterWatchdog": true,
+      "TabList": false,
+      "PrintWorldJoin": false
+    }
+  },
+  "AutoClicker": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "MinCPS": 14.0,
+      "MaxCPS": 18.0,
+      "BlockHit": 0.0,
+      "Jitter": 0.0,
+      "LeftClick": true,
+      "ClickOnDamage": false,
+      "BreakBlocks": true,
+      "WeaponOnly": false,
+      "RightClick": false,
+      "BlocksOnly": false,
+      "ClickInInventory": true,
+      "RandomizeSpeed": true
+    }
+  },
+  "FireballBoost": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {
+      "BoostDelay": 550.0
+    }
+  },
+  "BedESP": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "ESP": true,
+      "ESPKey": 0,
+      "Fill": true,
+      "Obsidian": true,
+      "DefenceRadius": 3.0,
+      "BedwarsOnly": true,
+      "RGB": false,
+      "BedColour": "#FF4040",
+      "DefenceColour": "#60C0FF",
+      "RGBSpeed": 1.0,
+      "HideOwnBed": false,
+      "Opacity": 60.0,
+      "ChunksPerTick": 8.0,
+      "Plates": true,
+      "PlatesKey": 0,
+      "Scale": 0.5,
+      "AutoScale": true,
+      "FarScale": 1.0,
+      "MaxDistance": 192.0,
+      "Distance": true,
+      "Layers": 4.0,
+      "TeamDot": true,
+      "ExposedHighlight": true
+    }
+  },
+  "AutoGG": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "Message": "/ac aetrix \u003e",
+      "OnLoss": false,
+      "DelayTicks": 5.0,
+      "ChatTrigger": true
+    }
+  },
+  "NoSlow": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {
+      "Mode": "Vanilla",
+      "Slow": 0.0,
+      "DisableSprint": false,
+      "Bow": true,
+      "Edibles": true,
+      "Potions": true,
+      "Sword": false
+    }
+  },
+  "NoDebuff": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "Blindness": true,
+      "Nausea": true
+    }
+  },
+  "HitParticles": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {
+      "Intensity": 1.0,
+      "Primary": "Sharpness",
+      "Secondary": "Disabled",
+      "DisableReachHits": false,
+      "PlayersOnly": false,
+      "WeaponOnly": false
+    }
+  },
+  "TargetHud": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "Mode": "Legacy",
+      "Theme": "Gold",
+      "RenderESP": false,
+      "ShowDifference": true,
+      "ShowHealth": true,
+      "ShowWinLoss": true,
+      "TraditionalHealthColor": true
+    }
+  },
+  "Scaffold": {
+    "enabled": true,
+    "key": 38,
+    "hud": true,
+    "settings": {
+      "Motion": 1.0,
+      "Rotation": "Smooth",
+      "RotationFake": "None",
+      "FastScaffold": "Keep-Y A",
+      "FastScaffoldRMB": "Keep-Y A",
+      "FastScaffoldMotion": 1.0,
+      "MultiPlace": "Disabled",
+      "Precision": "Very high",
+      "SneakEvery": 0.0,
+      "SpeedBoost": 1.25,
+      "HighlightTheme": "Default",
+      "AutoSwap": true,
+      "CancelKnockback": false,
+      "HighlightBlocks": true,
+      "JumpFacingForward": true,
+      "LegitMotion": true,
+      "SafeWalk": false,
+      "SilentSwing": true,
+      "SlowOnEnable": false,
+      "SlowSpeedPotion": false,
+      "Tower": false,
+      "TowerMode": "Normal",
+      "TowerSpeed": 1.0,
+      "TowerDiagonalSpeed": 1.2,
+      "TowerSpeedBoost": 1.3,
+      "TowerSlowedSpeed": 0.0,
+      "TowerSlowedTicks": 0.0,
+      "TowerDisableInLiquid": true,
+      "TowerDisableWhileCollided": false,
+      "TowerDisableSafewalk": false,
+      "TowerDisableWhileHurt": false,
+      "TowerOnlyWhileRightClicking": false,
+      "TowerSetbackRecovery": true,
+      "TowerSkipSlowWithFastScaffold": false,
+      "AutoSwapSwitchAt": 1.0,
+      "AutoSwapOnlySameType": true,
+      "AutoSwapSpoofItem": false,
+      "AutoSwapSwapToGreaterStack": false
+    }
+  },
+  "Ping": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "TabPing": true,
+      "OthersPing": true,
+      "ShowMs": false,
+      "HideBars": false,
+      "OwnPing": true,
+      "Graph": true,
+      "Smooth": true,
+      "PacketLoss": true,
+      "LossThreshold": 500.0,
+      "LossIgnoreLimbo": true,
+      "LossAlert": "Chat"
+    }
+  },
+  "DamageEffects": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {
+      "Numbers": true,
+      "Particles": true,
+      "Self": true,
+      "Lifetime": 1200.0,
+      "Rise": 0.8,
+      "Scale": 1.0,
+      "Minimum": 0.5
+    }
+  },
+  "SmartTarget": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "AutoReport": true,
+      "WaitForStats": true,
+      "DistanceWeight": 30.0,
+      "Declutter": true,
+      "ShowFull": "Mid",
+      "BridgeCount": true,
+      "NotifyParty": false,
+      "ReportDelay": 4.0,
+      "SettleLimit": 12.0
+    }
+  },
+  "Wrapped": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {
+      "Games": [
+        "BEDWARS",
+        "SKYWARS",
+        "DUELS",
+        "MURDER_MYSTERY"
+      ],
+      "Window": "30",
+      "MinGames": 4.0,
+      "AnnounceStreaks": true
+    }
+  },
+  "ChinaHat": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {
+      "Size": 0.65,
+      "Height": 0.25,
+      "Quality": "Normal",
+      "Spin": true,
+      "FirstPerson": true,
+      "OtherPlayers": false,
+      "RGB": true,
+      "FollowAccent": true,
+      "Colour": "#FF4FA3",
+      "Opacity": 80.0
+    }
+  },
+  "ItemESP": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "InGameOnly": true,
+      "Count": true,
+      "Piles": true,
+      "Gradient": true,
+      "Enchants": true,
+      "ThroughWalls": true,
+      "Range": 128.0,
+      "Boxes": false,
+      "Iron": false,
+      "Gold": false,
+      "Diamond": true,
+      "Emerald": true,
+      "Weapons": true,
+      "Armour": true,
+      "Tools": true,
+      "Food": true,
+      "Blocks": false,
+      "OtherItems": true
+    }
+  },
+  "PartyDetector": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "MinSize": "Auto",
+      "Sound": true,
+      "BurstQuietMs": 60.0
+    }
+  },
+  "BridgeAssist": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "EdgeOffset": 0.2999,
+      "UnsneakDelay": 50.0,
+      "SelectBlocks": "On depletion",
+      "Randomize": false,
+      "SneakOnJump": false,
+      "AvoidDoubleSneaking": false,
+      "SneakKeyPressed": true,
+      "HoldingBlocks": true,
+      "LookingDown": true,
+      "NotMovingForward": false,
+      "ShowBlocksLeft": true,
+      "BlocksCount": "Inventory",
+      "BlocksText": "Number and word",
+      "BlocksIcon": false,
+      "BlocksColour": "By count",
+      "BlocksCustomColour": "#FFFFFF",
+      "BlocksGradientColours": "Theme",
+      "BlocksGradientColour1": "#3FD0E0",
+      "BlocksGradientColour2": "#8C6CFF",
+      "BlocksGradientSpeed": 1,
+      "BlocksLowCount": 16,
+      "BlocksLowColour": "#FF5555",
+      "BlocksStyle": "Shadow",
+      "BlocksSmoothFont": true,
+      "BlocksSize": 1,
+      "BlocksPosition": "Beside crosshair",
+      "BlocksFade": true,
+      "BlocksCountAnimation": true
+    }
+  },
+  "Pentagram": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {
+      "Size": 1.4,
+      "Speed": 1.0,
+      "Ring": true,
+      "OtherPlayers": false,
+      "LineWidth": 2.0,
+      "RGB": true,
+      "FollowAccent": true,
+      "Colour": "#B03CFF",
+      "Opacity": 85.0
+    }
+  },
+  "FastMine": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "BreakDelay": 0.0,
+      "BreakSpeed": 1.4,
+      "VisualMode": "Pre",
+      "DisableInCreative": true,
+      "IgnoreShears": false
+    }
+  },
+  "NameTags": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "RenderSelf": false,
+      "Nick": "horse",
+      "NickColour": "Name",
+      "NickCustomColour": "#FFFFFF",
+      "NickFont": "Tag",
+      "SelfClientName": false,
+      "OverlayMark": true,
+      "SelfBadge": false,
+      "Background": true,
+      "BackgroundOpacity": 0.4,
+      "CustomFont": false,
+      "Gradient": true,
+      "MaxDistance": 256.0,
+      "SkipNPCs": true,
+      "InGameOnly": false,
+      "Scale": 0.5,
+      "AutoScale": true,
+      "FarScale": 1.0,
+      "ShowDistance": false,
+      "DistanceColour": true,
+      "Equipment": "Above",
+      "ScoreLine": true,
+      "Health": "Name",
+      "HealthColour": "Steps",
+      "HealthHeart": false
+    }
+  },
+  "AutoSwap": {
+    "enabled": false,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "Blocks": true,
+      "Projectiles": false,
+      "Pearls": false,
+      "Swords": false,
+      "SwordOnHit": false,
+      "Tools": false,
+      "Resources": false
+    }
+  },
+  "Timers": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "MapEvents": true,
+      "EventLead": 10.0,
+      "SecondWarning": 60.0,
+      "Generators": true,
+      "GeneratorLead": 5.0,
+      "GeneratorRange": 24.0,
+      "Sound": true,
+      "ShowOnHud": true
+    }
+  },
+  "CuteVisuals": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {
+      "Bed Sound": true,
+      "Bed Burst": true,
+      "Bed Burst Count": 20.0,
+      "Bed Burst Size": 0.2,
+      "Bed Burst Speed": 2.5,
+      "Bed Burst Lifetime": 1500.0,
+      "Rainbow": true,
+      "Rainbow Line Width": 5.0,
+      "Rainbow Duration": 3000.0,
+      "Only While Moving": true,
+      "Opacity": 85.0,
+      "Hearts": true,
+      "Hearts Per Second": 5.0,
+      "Hearts Lifetime": 1500.0,
+      "Dots": true,
+      "Dots Per Second": 10.0,
+      "Dots Lifetime": 1500.0,
+      "Pulse": false
+    }
+  },
+  "KillAura": {
+    "enabled": false,
+    "key": 18,
+    "hud": true,
+    "settings": {
+      "APS": 15.0,
+      "AttackOnDamage": 0.0,
+      "FOV": 360.0,
+      "RangeAttack": 3.0,
+      "RangeSwing": 4.5,
+      "RangeBlock": 4.5,
+      "RotationMode": "Silent",
+      "RotationSmoothing": 0.5,
+      "SortMode": "Health",
+      "SwitchDelay": 150.0,
+      "Targets": 2.0,
+      "AimInvis": true,
+      "AttackFireballs": true,
+      "AttackMobs": true,
+      "AttackPlayers": true,
+      "DisableInInventory": true,
+      "DisableWhileBlocking": false,
+      "DisableWhileMining": false,
+      "DisableSprintMidair": false,
+      "HitThroughBlocks": false,
+      "IgnoreTeammates": true,
+      "ManualBlock": false,
+      "PrioritizeEnemies": true,
+      "RequireMouseDown": true,
+      "SilentSwingWhileBlocking": false,
+      "WeaponOnly": false,
+      "TargetRing": true,
+      "RingColour": "Theme",
+      "RingCustomColour": "#43E886",
+      "RingSpeed": 1.0,
+      "RingThickness": 2.0,
+      "RingGlow": 100.0,
+      "RingHitPulse": true,
+      "RingThroughWalls": true
+    }
+  },
+  "BedDefender": {
+    "enabled": false,
+    "key": 41,
+    "hud": true,
+    "settings": {
+      "Hold": false,
+      "OptimizeMovement": true,
+      "WaitToPlace": 0.0,
+      "BlocksPerSecond": 20.0,
+      "Range": 4.5,
+      "DisableWhenDone": true,
+      "JumpToReach": true,
+      "ShowTarget": true,
+      "ObsidianEndWoodWool": true,
+      "ObsidianEndWood": true,
+      "AllBlock": true,
+      "EndGlassWood": true,
+      "EndWoodWool": true,
+      "WoolEndWood": true,
+      "EndWood": true,
+      "FauxHotdog": true,
+      "EndGlass": true,
+      "Obsidian": true,
+      "EndStone": true,
+      "Butterfly": true,
+      "EndWool": true,
+      "Hotdog": true,
+      "WoodWool": true,
+      "Wool": true,
+      "AimSpeed": 3600.0,
+      "Acceleration": 1.0,
+      "AccelerationStrength": 100.0,
+      "ReturnTime": 500.0
+    }
+  },
+  "AutoBlock": {
+    "enabled": false,
+    "key": 18,
+    "hud": false,
+    "settings": {
+      "MaxHurtTime": 250.0,
+      "MaxHoldDuration": 50.0,
+      "RandomHoldDuration": 0.0,
+      "Cooldown": 250.0,
+      "Range": 2.0,
+      "DisableBlockOutOfRange": true,
+      "DisableWhileChasing": true,
+      "ForceBlockAnimation": false,
+      "IgnoreMobs": true,
+      "IgnoreTeammates": true,
+      "OnlyWhileLeftClicking": true,
+      "OnlyWhileRightClicking": false,
+      "OnlyWhileTargeting": true,
+      "LagChance": 0.0,
+      "LagDuration": 200.0,
+      "FlushOnAttack": true,
+      "FlushOnInteractItem": true,
+      "KillAuraAutoBlock": "Manual",
+      "KillAuraAutoBlockAPS": 15.0,
+      "KillAuraAutoBlockLag": 0.0
+    }
+  },
+  "WaterBucket": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {
+      "MinimumFallDistance": 5.0,
+      "PickupWater": false,
+      "SilentAim": true,
+      "SwitchToItem": false
+    }
+  },
+  "WTap": {
+    "enabled": false,
+    "key": 18,
+    "hud": false,
+    "settings": {
+      "Mode": "WTap",
+      "Delay": 100.0,
+      "StopDuration": 50.0,
+      "Randomize": true,
+      "Damaged": false,
+      "HoldingWeapon": false
+    }
+  },
+  "AntiSniper": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "TrackerAlerts": true,
+      "WatchlistAlerts": true,
+      "AlertSound": true,
+      "ShowInTab": true,
+      "AutoSkinDenick": false,
+      "BlockDenick": false,
+      "BlockEveryNick": false,
+      "BlockPace": 4.0,
+      "BlockCheckMinutes": 10.0,
+      "AutoUnblock": true,
+      "BlockExpiryDays": 7.0,
+      "PollSeconds": 20.0
+    }
+  },
+  "AutoBlockin": {
+    "enabled": false,
+    "key": 44,
+    "hud": true,
+    "settings": {
+      "Delay": 0.5,
+      "DisableInCreative": false,
+      "DisableObsidian": true,
+      "DisableWhenComplete": true,
+      "OnlyWhileMiddleClicking": false,
+      "PrioritizeStrongerBlocks": true,
+      "ShowPercentage": true,
+      "SilentAim": true,
+      "SilentSwing": true,
+      "SkipNearBed": true,
+      "Hold": false
+    }
+  },
+  "Sprint": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {}
+  },
+  "FastPlace": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "MaximumCPS": 30.0,
+      "ActivateDelay": 0.0
+    }
+  },
+  "InvManager": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {
+      "CloseChest": false,
+      "CloseInventory": false,
+      "DisableInLobby": true,
+      "AutoArmor": 2.0,
+      "AutoSort": 2.0,
+      "ChestStealer": 3.0,
+      "StealFromCustomChests": false,
+      "InventoryCleaner": 2.0,
+      "MiddleClickToClean": true,
+      "Sword": 0.0,
+      "Bow": 0.0,
+      "Blocks": 0.0,
+      "GoldenApple": 0.0,
+      "ProjectileRod": 0.0,
+      "SpeedPotion": 0.0,
+      "EnderPearl": 0.0,
+      "WaterBucket": 0.0,
+      "LavaBucket": 0.0,
+      "KnockbackStick": 0.0,
+      "Fireball": 0.0,
+      "Pickaxe": 0.0,
+      "Axe": 0.0,
+      "Shears": 0.0,
+      "RodOverProjectile": true,
+      "OnlyWithKnockback": true
+    }
+  },
+  "ChatNotifications": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "Preview": "Sender",
+      "FriendRequests": true,
+      "GlobalInGameChat": false,
+      "DmsInGameChat": false
+    }
+  },
+  "Alerts": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "Show": "Chat",
+      "Sound": true,
+      "SoundName": "Pling",
+      "SoundVolume": 1.0,
+      "SoundPitch": 1.0,
+      "SoundFor": "Important",
+      "PartyChat": false,
+      "HeldItems": true,
+      "Distance": "Important",
+      "Cooldown": 10.0,
+      "Items": [
+        "Diamond Sword",
+        "Knockback Stick",
+        "Invis Potion",
+        "Ender Pearl",
+        "Bow",
+        "Diamond Pickaxe",
+        "Obsidian",
+        "Fireball",
+        "Golden Pickaxe",
+        "Water Bucket",
+        "Iron Golem",
+        "Bridge Egg",
+        "Jump Potion"
+      ],
+      "RotationItems": true,
+      "Purchases": true,
+      "Armour": false,
+      "MinArmour": "Iron",
+      "Upgrades": true,
+      "Consumes": true,
+      "ConsumeItems": [
+        "Invis Potion"
+      ],
+      "Pickups": true,
+      "PickupItems": [
+        "Diamond",
+        "Emerald"
+      ],
+      "PickupCooldown": 2.0,
+      "Bed": true,
+      "BedAlerts": true,
+      "BedRange": 50.0,
+      "BedCooldown": 10.0,
+      "Invisible": true,
+      "BedObsidian": true
+    }
+  },
+  "HeightLimit": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "ShowOnHud": true,
+      "ShowY": false,
+      "Warn": true,
+      "WarnAt": 3.0,
+      "Title": true,
+      "Sound": true,
+      "SoundName": "Orb",
+      "SoundVolume": 1.0,
+      "SoundPitch": 1.0,
+      "SkyWars": true,
+      "Learn": true
+    }
+  },
+  "Trajectories": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "AutoScaleTarget": true,
+      "DisableUnchargedBow": true,
+      "HighlightOnEntity": true,
+      "DrawBlockOutline": true,
+      "ShortenLine": false,
+      "TrajColourMode": "Theme",
+      "TrajColour": "#5CC8FF",
+      "TrajColour2": "#B06CFF",
+      "TrajArrowColour": "#6FD3FF",
+      "TrajPearlColour": "#A66BFF",
+      "TrajThrowColour": "#E8F1FF",
+      "TrajFireballColour": "#FF7A2E",
+      "TrajHitColour": "#FF5555",
+      "TrajLineWidth": 2.0,
+      "TrajFade": true,
+      "TrajMarker": "Ring",
+      "TrajMarkerPulse": true,
+      "TrajThroughWalls": false,
+      "Bow": true,
+      "Egg": true,
+      "EnderPearl": true,
+      "EnderPearlThrown": true,
+      "FireballEnemy": true,
+      "FireballThrown": true,
+      "Snowball": false,
+      "SplashPotion": false
+    }
+  },
+  "BlockCount": {
+    "enabled": false,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "BlocksCount": "Inventory",
+      "BlocksText": "Number and word",
+      "BlocksIcon": false,
+      "BlocksColour": "By count",
+      "BlocksCustomColour": "#FFFFFF",
+      "BlocksGradientColours": "Theme",
+      "BlocksGradientColour1": "#3FD0E0",
+      "BlocksGradientColour2": "#8C6CFF",
+      "BlocksGradientSpeed": 1.0,
+      "BlocksLowCount": 16.0,
+      "BlocksLowColour": "#FF5555",
+      "BlocksStyle": "Shadow",
+      "BlocksSmoothFont": false,
+      "BlocksSize": 1.0,
+      "BlocksPosition": "Custom",
+      "BlocksFade": true,
+      "BlocksCountAnimation": true
+    }
+  },
+  "NoHurtCam": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {
+      "Multiplier": 0.0
+    }
+  },
+  "FreeLook": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "Key": 33,
+      "Mode": "Toggle",
+      "Start": "Forward",
+      "CustomFov": false,
+      "Fov": 70.0
+    }
+  },
+  "Displace": {
+    "enabled": false,
+    "key": 17,
+    "hud": true,
+    "settings": {
+      "Mode": "Void",
+      "Angle": 110.0,
+      "Cooldown": 0.2,
+      "HideRotations": false,
+      "OnlyKnockbackItems": false,
+      "OverrideAttacks": true,
+      "PlayersOnly": true,
+      "RenderArrow": true,
+      "SeeWalls": true,
+      "Experimental": true,
+      "Manual": true,
+      "AutoClicker": true,
+      "KillAura": true
+    }
+  },
+  "AutoTool": {
+    "enabled": false,
+    "key": 30,
+    "hud": true,
+    "settings": {
+      "ActivationTime": 150.0,
+      "SwitchBack": true,
+      "Sword": true,
+      "Tool": true,
+      "Fists": true,
+      "Other": true,
+      "Sneaking": false,
+      "RestrictAllowedBlocks": false,
+      "AllowedBlocks": ""
+    }
+  },
+  "Timer": {
+    "enabled": false,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "Speed": 2.0,
+      "MousePressed": false,
+      "Damage": false,
+      "Falling": false
+    }
+  },
+  "AimAssist": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "Mode": "Regular",
+      "LockOnVertical": false,
+      "KeepMoveDirection": true,
+      "IgnoreManualAim": false,
+      "HorizontalSpeed": 30.0,
+      "VerticalSpeed": 0.0,
+      "Predict": 0.0,
+      "Randomization": 20.0,
+      "Horizontal": 0.0,
+      "Vertical": 100.0,
+      "TargetMode": "Single",
+      "SortBy": "Distance",
+      "IncreasedFOVWhileLocked": false,
+      "MinRange": 0.0,
+      "MaxRange": 5.5,
+      "MinFOV": 0.0,
+      "MaxFOV": 180.0,
+      "Sprinting": false,
+      "MousePressed": true,
+      "MouseMoved": false,
+      "DisableWhileBreakingBlocks": true,
+      "HoldingWeapon": false,
+      "IgnoreInvisibles": false,
+      "NotBehindBlocks": false,
+      "TargetRing": false,
+      "RingColour": "Theme",
+      "RingCustomColour": "#43E886",
+      "RingSpeed": 1.0,
+      "RingThickness": 2.0,
+      "RingGlow": 100.0,
+      "RingHitPulse": true,
+      "RingThroughWalls": true
+    }
+  },
+  "Clutch": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "Range": 7.0,
+      "FOV": 360.0,
+      "MinimumHeight": 4.0,
+      "ClickSpeed": 20.0,
+      "Randomization": 15.0,
+      "SelectBlocks": "On depletion",
+      "OnlyPlaceSideways": false,
+      "BaseSpeed": 3600.0,
+      "Acceleration": 1.0,
+      "AccelerationStrength": 100.0,
+      "Multipoint": false,
+      "Delay": 50.0,
+      "Duration": 50.0,
+      "KeepJumpDirection": false,
+      "DisableAfterwards": false,
+      "SwapBack": true,
+      "Hold": false,
+      "InAir": true,
+      "Damaged": true,
+      "MovingBackwards": false
+    }
+  },
+  "Cape": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {
+      "Cape": "None",
+      "Search": "",
+      "ApplyTo": "Self"
+    }
+  },
+  "TimerRange": {
+    "enabled": false,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "Mode": "Regular",
+      "MinimumDistance": 2.0,
+      "Duration": 150.0,
+      "DurationLegit": 100.0,
+      "Cooldown": 0.51,
+      "BlockWhileFrozen": false,
+      "MousePressed": false,
+      "HoldingWeapon": false,
+      "NotUsingItem": false
+    }
+  },
+  "FullBright": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {}
+  },
+  "AutoFeed": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {
+      "MinimumHealth": 1.0,
+      "SafetyMargin": 0.5,
+      "OnlyInBedwars": true,
+      "OnlyWhilstTeammateNear": true
+    }
+  },
+  "AutoRequeue": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "Mode": "Automatic",
+      "SeekFreshLobby": false,
+      "DodgeParties": true,
+      "MapFilter": "Off",
+      "Maps": [],
+      "RequeueOnGameEnd": true,
+      "FreshMaxPlayers": 1.0,
+      "MaxRequeues": 8.0,
+      "Debug": false,
+      "Announce": true
+    }
+  },
+  "PlayerTags": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "Cloud": true,
+      "Alert": true,
+      "Sound": true,
+      "MinShared": 3.0,
+      "AlertOn": [],
+      "ShowInTab": true,
+      "ShowOnNametag": true,
+      "NametagOwnTags": true,
+      "NametagSharedTags": true,
+      "NametagUrchin": true,
+      "NametagAntiCheat": true,
+      "NametagSus": false
+    }
+  },
+  "Stats": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "OverlayStyle": "fkdr",
+      "Game": "Auto",
+      "ModeStats": false,
+      "ShowGuild": true,
+      "AlignColumns": true,
+      "TeamColourSeparators": true,
+      "ColumnGap": 12.0,
+      "Winstreak": false,
+      "ShowBBLR": false,
+      "ShowKDR": false,
+      "Threat": "Dot",
+      "OverlayMark": true,
+      "ShowHealth": false,
+      "TagBadges": true,
+      "TagsInGameOnly": true,
+      "ShowNicks": true,
+      "Source": "Auto",
+      "UrchinWarn": true,
+      "Prewarm": true,
+      "PartyStats": false,
+      "TableSkinHead": true,
+      "TableTeam": false,
+      "TableHypixelRank": false,
+      "TableStar": true,
+      "TableUsername": true,
+      "TableWinstreak": true,
+      "TableFKDR": true,
+      "TableWLR": true,
+      "TableFinals": true,
+      "TableWins": true,
+      "TableFinalsPerStar": true,
+      "TableSessionTime": true,
+      "TableSniperScore": true,
+      "TableTags": true,
+      "TableHP": false,
+      "TableX": 2.0,
+      "TableY": 8.0,
+      "TableSkyWarsX": 2.0,
+      "TableSkyWarsY": 8.0,
+      "TableFont": "Modern",
+      "TableFontSize": 0.75,
+      "TableRowHeight": 11.0,
+      "TableXPadding": 6.0,
+      "TableYPadding": 2.0,
+      "TableColumnGap": 5.0,
+      "TableMaxPlayers": 24.0,
+      "TableHeader": "Short",
+      "TableRoundingLevel": 0.0,
+      "TableHideKey": 207,
+      "TableAutoShow": true,
+      "TableAutoHide": true,
+      "TableHideDelay": 15.0,
+      "TableBackground": true,
+      "TableTextShadow": true,
+      "TableShowSelf": true,
+      "TableSortBy": "Tab Order",
+      "TableDirection": "Descending",
+      "TableSkyWarsSortBy": "Tab Order",
+      "TableSkyWarsDirection": "Descending",
+      "TableSkyWarsStar": true,
+      "TableSkyWarsHypixelRank": true,
+      "TableSkyWarsUsername": true,
+      "TableSkyWarsKDR": true,
+      "TableSkyWarsWLR": true,
+      "TableSkyWarsKills": true,
+      "TableSkyWarsWins": true,
+      "TableSkyWarsSniperScore": true,
+      "TableSkyWarsHP": false,
+      "TableCustom": false,
+      "TableCustomAntisniper": false,
+      "TableUsernameColor": "Team",
+      "TableBackgroundColor": "#000000",
+      "TableBackgroundAlpha": 165.0,
+      "TableHeaderColor": "#141414",
+      "TableHeaderAlpha": 255.0,
+      "TableTextColor": "#E8EBF1",
+      "TableTextAlpha": 255.0,
+      "TableUsernameColour": "#FFFFFF",
+      "TableUsernameAlpha": 255.0,
+      "TableColumnOrder": "",
+      "TableSkyWarsColumnOrder": ""
+    }
+  },
+  "DamageTags": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {
+      "Length": 1.0,
+      "Scale": 1.2,
+      "Theme": "Cherry",
+      "ShowHeal": false,
+      "ShowHurt": true,
+      "ShowInvis": true,
+      "ShowMobs": false,
+      "TraditionalHealthColor": true
+    }
+  },
+  "ChatStats": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "Where": "OutsideHub",
+      "AfterWho": true,
+      "Debug": false,
+      "MentionAlerts": true,
+      "IncludeSelf": false,
+      "RightClickLookup": true,
+      "WaitMs": 6000.0
+    }
+  },
+  "SafeWalk": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {
+      "Motion": 1.0,
+      "HoldingBlocks": false,
+      "LookingDown": false,
+      "NotMovingForward": false
+    }
+  },
+  "AutoStairs": {
+    "enabled": false,
+    "key": 0,
+    "hud": false,
+    "settings": {}
+  },
+  "NoTitles": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {
+      "AlsoSubtitles": false
+    }
+  },
+  "IceWings": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "First Person": false,
+      "Wing Snowflakes": false,
+      "Scale": 0.01,
+      "Opacity": 5.0,
+      "Flap Speed": 0.0,
+      "Flap Angle": 0.0,
+      "Wing Spread": 5.0,
+      "Snowflake Rate": 30.0
+    }
+  },
+  "script1": {
+    "enabled": false,
+    "key": 0,
+    "hud": true,
+    "settings": {}
+  },
+  "GuildScan": {
+    "enabled": true,
+    "key": 0,
+    "hud": false,
+    "settings": {
+      "Welcome new members": true
+    }
+  },
+  "profileName": "blatant GDKWTS",
+  "savedAt": 1797725609877,
+  "savedBy": "0.44.84"
+}

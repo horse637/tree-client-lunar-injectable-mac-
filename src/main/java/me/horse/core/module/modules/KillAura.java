@@ -95,87 +95,92 @@ public class KillAura extends Module {
     private int blockStage = 0;
     private int lastHealthLogTick = 0;
 
-    public final ModeProperty mode = new ModeProperty("mode", 0, new String[]{"SINGLE", "SWITCH"});
-    public final ModeProperty sort = new ModeProperty("sort", 0, new String[]{"DISTANCE", "HEALTH", "HURT_TIME", "FOV"});
+    public final ModeProperty mode = new ModeProperty("mode", 0, new String[]{"SINGLE", "SWITCH"}, () -> false);
+    public final FloatProperty aps = new FloatProperty("aps", 15.0F, 1.0F, 20.0F);
+    public final ModeProperty sort = new ModeProperty("sort-mode", 1, new String[]{"Distance", "Health", "HurtTime", "FOV"});
+    public final IntProperty targets = new IntProperty("targets", 2, 1, 5);
     public final ModeProperty autoBlock = new ModeProperty(
             "auto-block",
-            7,
-            new String[]{"NONE", "VANILLA", "HYPIXEL", "BLINK", "INTERACT", "SPOOF", "SWAP", "LEGIT", "FAKE"}
+            0,
+            new String[]{"NONE", "VANILLA", "HYPIXEL", "BLINK", "INTERACT", "SPOOF", "SWAP", "LEGIT", "FAKE"},
+            () -> false
     );
     public final BooleanProperty autoBlockRequirePress = new BooleanProperty(
             "auto-block-require-press",
             true,
-            () -> this.autoBlock.getValue() != 0 && this.autoBlock.getValue() != 8
+            () -> false
     );
     public final BooleanProperty autoBlockNoSlow = new BooleanProperty(
             "auto-block-no-slow",
             false,
-            () -> this.autoBlock.getValue() != 0 && this.autoBlock.getValue() != 8
+            () -> false
     );
     public final FloatProperty autoBlockHold = new FloatProperty(
             "auto-block-hold",
             1.5F,
             1.0F,
             20.0F,
-            () -> this.autoBlock.getValue() != 0 && this.autoBlock.getValue() != 1 && this.autoBlock.getValue() != 8
+            () -> false
     );
     public final FloatProperty autoBlockDelay = new FloatProperty(
             "auto-block-delay",
             0.0F,
             0.0F,
             20.0F,
-            () -> this.autoBlock.getValue() != 0
-                    && this.autoBlock.getValue() != 1
-                    && this.autoBlock.getValue() != 5
-                    && this.autoBlock.getValue() != 8
+            () -> false
     );
     public final IntProperty autoBlockHurtTime = new IntProperty(
             "auto-block-hurt-time",
             6,
             0,
             10,
-            () -> this.autoBlock.getValue() != 0 && this.autoBlock.getValue() != 8
+            () -> false
     );
     public final FloatProperty autoBlockRange = new FloatProperty(
-            "auto-block-range",
-            4.0F,
+            "range-block",
+            4.5F,
             3.0F,
             8.0F,
             () -> this.autoBlock.getValue() != 0
     );
-    public final FloatProperty swingRange = new FloatProperty("swing-range", 4.0F, 3.0F, 6.0F);
-    public final FloatProperty attackRange = new FloatProperty("attack-range", 3.0F, 3.0F, 6.0F);
+    public final FloatProperty swingRange = new FloatProperty("range-swing", 4.5F, 3.0F, 6.0F);
+    public final FloatProperty attackRange = new FloatProperty("range-attack", 3.0F, 3.0F, 6.0F);
     public final IntProperty fov = new IntProperty("fov", 360, 30, 360);
-    public final IntProperty minAps = new IntProperty("min-aps", 14, 1, 20);
-    public final IntProperty maxAps = new IntProperty("max-aps", 14, 1, 20);
+    public final IntProperty minAps = new IntProperty("min-aps", 14, 1, 20, () -> false);
+    public final IntProperty maxAps = new IntProperty("max-aps", 14, 1, 20, () -> false);
     public final IntProperty switchDelay = new IntProperty("switch-delay", 150, 0, 1000);
-    public final ModeProperty rotations = new ModeProperty("rotations", 2, new String[]{"NONE", "LEGIT", "SILENT", "LOCK_VIEW"});
-    public final ModeProperty moveFix = new ModeProperty("move-fix", 1, new String[]{"NONE", "SILENT", "STRICT"});
-    public final PercentProperty smoothing = new PercentProperty("smoothing", 0);
-    public final IntProperty angleStep = new IntProperty("angle-step", 90, 30, 180);
-    public final BooleanProperty throughWalls = new BooleanProperty("through-walls", true);
-    public final BooleanProperty requirePress = new BooleanProperty("require-press", false);
-    public final BooleanProperty allowMining = new BooleanProperty("allow-mining", true);
-    public final BooleanProperty weaponsOnly = new BooleanProperty("weapons-only", true);
-    public final BooleanProperty allowTools = new BooleanProperty("allow-tools", false, this.weaponsOnly::getValue);
-    public final BooleanProperty inventoryCheck = new BooleanProperty("inventory-check", true);
-    public final BooleanProperty botCheck = new BooleanProperty("bot-check", true);
-    public final BooleanProperty players = new BooleanProperty("players", true);
-    public final BooleanProperty bosses = new BooleanProperty("bosses", false);
-    public final BooleanProperty mobs = new BooleanProperty("mobs", false);
-    public final BooleanProperty animals = new BooleanProperty("animals", false);
-    public final BooleanProperty golems = new BooleanProperty("golems", false);
-    public final BooleanProperty silverfish = new BooleanProperty("silverfish", false);
-    public final BooleanProperty teams = new BooleanProperty("teams", true);
-    public final ModeProperty showTarget = new ModeProperty("show-target", 0, new String[]{"NONE", "DEFAULT", "HUD"});
-    public final ModeProperty debugLog = new ModeProperty("debug-log", 0, new String[]{"NONE", "HEALTH"});
+    public final ModeProperty rotations = new ModeProperty("rotation-mode", 2, new String[]{"None", "Legit", "Silent", "Lock View"});
+    public final ModeProperty moveFix = new ModeProperty("move-fix", 1, new String[]{"NONE", "SILENT", "STRICT"}, () -> false);
+    public final FloatProperty smoothing = new FloatProperty("rotation-smoothing", 0.5F, 0.0F, 10.0F);
+    public final IntProperty angleStep = new IntProperty("angle-step", 90, 30, 180, () -> false);
+    public final BooleanProperty throughWalls = new BooleanProperty("hit-through-blocks", false);
+    public final BooleanProperty requirePress = new BooleanProperty("require-mouse-down", true);
+    public final BooleanProperty allowMining = new BooleanProperty("disable-while-mining", false);
+    public final BooleanProperty weaponsOnly = new BooleanProperty("weapon-only", false);
+    public final BooleanProperty allowTools = new BooleanProperty("allow-tools", false, () -> false);
+    public final BooleanProperty inventoryCheck = new BooleanProperty("disable-in-inventory", true);
+    public final BooleanProperty disableWhileBlocking = new BooleanProperty("disable-while-blocking", false);
+    public final BooleanProperty disableSprintMidair = new BooleanProperty("disable-sprint-midair", false);
+    public final BooleanProperty aimInvis = new BooleanProperty("aim-invis", true);
+    public final BooleanProperty prioritizeEnemies = new BooleanProperty("prioritize-enemies", true);
+    public final BooleanProperty botCheck = new BooleanProperty("bot-check", true, () -> false);
+    public final BooleanProperty players = new BooleanProperty("attack-players", true);
+    public final BooleanProperty bosses = new BooleanProperty("bosses", false, () -> false);
+    public final BooleanProperty mobs = new BooleanProperty("attack-mobs", true);
+    public final BooleanProperty animals = new BooleanProperty("animals", false, () -> false);
+    public final BooleanProperty golems = new BooleanProperty("golems", false, () -> false);
+    public final BooleanProperty silverfish = new BooleanProperty("silverfish", false, () -> false);
+    public final BooleanProperty teams = new BooleanProperty("ignore-teammates", true);
+    public final ModeProperty showTarget = new ModeProperty("show-target", 0, new String[]{"NONE", "DEFAULT", "HUD"}, () -> false);
+    public final ModeProperty debugLog = new ModeProperty("debug-log", 0, new String[]{"NONE", "HEALTH"}, () -> false);
 
     public KillAura() {
         super("KillAura", false, 0);
     }
 
     private long getAttackDelay() {
-        return 1000L / RandomUtil.nextLong(this.minAps.getValue(), this.maxAps.getValue());
+        float aps = this.aps.getValue();
+        return (long) (1000.0F / MathHelper.clamp_float(aps + RandomUtil.nextFloat(-1.0F, 1.0F), 1.0F, 20.0F));
     }
 
     private long getBlockHoldDuration() {
@@ -287,9 +292,15 @@ public class KillAura extends Module {
         if (scaffold.isEnabled()) {
             return false;
         }
-        boolean attacking = PlayerUtil.isAttacking();
-        if (this.allowMining.getValue() && attacking && mc.objectMouseOver.typeOfHit.equals(MovingObjectType.BLOCK)) {
+        if (this.disableWhileBlocking.getValue() && ItemUtil.isHoldingSword() && PlayerUtil.isUsingItem()) {
             return false;
+        }
+        boolean attacking = PlayerUtil.isAttacking();
+        if (this.allowMining.getValue() && attacking && mc.objectMouseOver != null && mc.objectMouseOver.typeOfHit.equals(MovingObjectType.BLOCK)) {
+            return false;
+        }
+        if (this.disableSprintMidair.getValue() && !mc.thePlayer.onGround && mc.thePlayer.isSprinting()) {
+            mc.thePlayer.setSprinting(false);
         }
         return !this.requirePress.getValue() || attacking;
     }
@@ -315,6 +326,9 @@ public class KillAura extends Module {
             return false;
         }
         if (entity.deathTime > 0) {
+            return false;
+        }
+        if (!this.aimInvis.getValue() && entity.isInvisible()) {
             return false;
         }
         if (entity instanceof EntityOtherPlayerMP) {
@@ -771,8 +785,8 @@ public class KillAura extends Module {
                 }
                 angleDelta[0] = RotationUtil.clampAngle(angleDelta[0], this.angleStep.getValue().floatValue() * RandomUtil.nextFloat(0.75F, 1.0F));
                 angleDelta[1] = RotationUtil.clampAngle(angleDelta[1], this.angleStep.getValue().floatValue() * RandomUtil.nextFloat(0.75F, 1.0F) * 0.5F);
-                angleDelta[0] = RotationUtil.smoothAngle(angleDelta[0], this.smoothing.getValue().floatValue() / 100.0F + RandomUtil.nextFloat(-0.05F, 0.05F));
-                angleDelta[1] = RotationUtil.smoothAngle(angleDelta[1], this.smoothing.getValue().floatValue() / 100.0F + RandomUtil.nextFloat(-0.05F, 0.05F));
+                angleDelta[0] = RotationUtil.smoothAngle(angleDelta[0], this.smoothing.getValue() / 10.0F + RandomUtil.nextFloat(-0.05F, 0.05F));
+                angleDelta[1] = RotationUtil.smoothAngle(angleDelta[1], this.smoothing.getValue() / 10.0F + RandomUtil.nextFloat(-0.05F, 0.05F));
                 float sensitivityFactor = mc.gameSettings.mouseSensitivity * 0.6F + 0.2F;
                 float gcdScale = sensitivityFactor * sensitivityFactor * sensitivityFactor * 8.0F;
                 if (angleDelta[0] == 0.0F && angleDelta[1] != 0.0F) {
@@ -878,7 +892,7 @@ public class KillAura extends Module {
         if (candidates.stream().anyMatch(box -> this.isInAttackRange(box.distance))) {
             candidates.removeIf(box -> !this.isInAttackRange(box.distance));
         }
-        if (candidates.stream().anyMatch(box -> this.isEnemyPlayer(box.entity))) {
+        if (this.prioritizeEnemies.getValue() && candidates.stream().anyMatch(box -> this.isEnemyPlayer(box.entity))) {
             candidates.removeIf(box -> !this.isEnemyPlayer(box.entity));
         }
 
@@ -893,11 +907,11 @@ public class KillAura extends Module {
         }
 
         candidates.sort(this::compareTargets);
-        if (this.mode.getValue() == 1 && this.attacked) {
+        if (this.targets.getValue() > 1 && this.attacked) {
             this.attacked = false;
             ++this.targetIndex;
         }
-        if (this.mode.getValue() == 0 || this.targetIndex >= candidates.size()) {
+        if (this.targets.getValue() <= 1 || this.targetIndex >= Math.min(candidates.size(), this.targets.getValue())) {
             this.targetIndex = 0;
         }
         this.target = candidates.get(this.targetIndex);

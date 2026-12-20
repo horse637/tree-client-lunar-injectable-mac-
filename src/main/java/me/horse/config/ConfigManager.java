@@ -23,6 +23,7 @@ import java.util.stream.Collectors;
 
 public final class ConfigManager {
     public static final String DEFAULT_PROFILE = "default";
+    private static final String PRESET_MARKER = "_preset";
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
@@ -106,6 +107,126 @@ public final class ConfigManager {
         }
         current = profile;
         return true;
+    }
+
+    // turns a config from Michael's other client into one of ours, matching modules and settings by name
+    public synchronized void installPreset(String profile, String resource) {
+        File target = file(profile);
+        if (target.isFile()) {
+            try (Reader reader = Files.newBufferedReader(target.toPath(), StandardCharsets.UTF_8)) {
+                JsonObject existing = new JsonParser().parse(reader).getAsJsonObject();
+                // a profile saved by hand has no marker, leave it alone
+                if (!existing.has(PRESET_MARKER) || existing.get(PRESET_MARKER).getAsString().equals(Tree.VERSION)) {
+                    return;
+                }
+            } catch (Exception ignored) {
+                return;
+            }
+        }
+        JsonObject source;
+        try (Reader reader = new java.io.InputStreamReader(ConfigManager.class.getResourceAsStream(resource), StandardCharsets.UTF_8)) {
+            source = new JsonParser().parse(reader).getAsJsonObject();
+        } catch (Exception e) {
+            Tree.LOGGER.error("Failed to read preset {}", resource, e);
+            return;
+        }
+        java.util.Map<String, JsonObject> byName = new java.util.HashMap<>();
+        for (java.util.Map.Entry<String, JsonElement> entry : source.entrySet()) {
+            if (entry.getValue().isJsonObject()) {
+                byName.put(norm(entry.getKey()), entry.getValue().getAsJsonObject());
+            }
+        }
+        java.util.Map<String, String> alias = new java.util.HashMap<>();
+        alias.put("antidebuff", "nodebuff");
+        alias.put("esp", "playeresp");
+        alias.put("fastmine", "fastmine");
+
+        JsonObject root = new JsonObject();
+        root.addProperty(PRESET_MARKER, Tree.VERSION);
+        for (Module module : modules.getModules()) {
+            String key = norm(module.getName());
+            JsonObject theirs = byName.get(key);
+            if (theirs == null && alias.containsKey(key)) theirs = byName.get(alias.get(key));
+            JsonObject entry = new JsonObject();
+            if (key.equals("clickgui")) {
+                if (source.has("clickGuiKey")) entry.addProperty("key", source.get("clickGuiKey").getAsInt());
+                root.add(module.getName(), entry);
+                continue;
+            }
+            if (theirs == null) {
+                // not in their config, so off like it would be there
+                if (!key.equals("hud")) entry.addProperty("enabled", false);
+                root.add(module.getName(), entry);
+                continue;
+            }
+            if (theirs.has("enabled")) entry.addProperty("enabled", theirs.get("enabled").getAsBoolean());
+            if (theirs.has("key")) entry.addProperty("key", theirs.get("key").getAsInt());
+            if (theirs.has("hud")) entry.addProperty("hidden", !theirs.get("hud").getAsBoolean());
+            JsonObject settings = new JsonObject();
+            JsonObject values = theirs.has("settings") ? theirs.getAsJsonObject("settings") : new JsonObject();
+            java.util.Map<String, JsonElement> valueByName = new java.util.HashMap<>();
+            values.entrySet().forEach(e -> valueByName.put(norm(e.getKey()), e.getValue()));
+            for (Setting<?> setting : module.getSettings()) {
+                JsonElement converted = convert(setting, valueByName);
+                if (converted != null) settings.add(setting.getName(), converted);
+            }
+            entry.add("settings", settings);
+            root.add(module.getName(), entry);
+        }
+        File temp = new File(target.getPath() + ".tmp");
+        try (Writer writer = Files.newBufferedWriter(temp.toPath(), StandardCharsets.UTF_8)) {
+            GSON.toJson(root, writer);
+        } catch (IOException e) {
+            Tree.LOGGER.error("Failed to write preset {}", profile, e);
+            return;
+        }
+        if (target.exists() && !target.delete() || !temp.renameTo(target)) {
+            Tree.LOGGER.error("Failed to replace preset {}", profile);
+        }
+    }
+
+    private static JsonElement convert(Setting<?> setting, java.util.Map<String, JsonElement> values) {
+        String name = norm(setting.getName());
+        try {
+            if (setting instanceof me.horse.setting.RangeSetting) {
+                JsonElement low = values.get(name + "min");
+                JsonElement high = values.get(name + "max");
+                if (low == null || high == null) return null;
+                com.google.gson.JsonArray array = new com.google.gson.JsonArray();
+                array.add(new com.google.gson.JsonPrimitive(low.getAsDouble()));
+                array.add(new com.google.gson.JsonPrimitive(high.getAsDouble()));
+                return array;
+            }
+            JsonElement value = values.get(name);
+            if (value == null || !value.isJsonPrimitive()) return null;
+            com.google.gson.JsonPrimitive primitive = value.getAsJsonPrimitive();
+            if (setting instanceof me.horse.setting.BooleanSetting) {
+                return new com.google.gson.JsonPrimitive(primitive.isBoolean() ? primitive.getAsBoolean() : primitive.getAsDouble() > 0);
+            }
+            if (setting instanceof me.horse.setting.NumberSetting) {
+                return primitive.isNumber() ? primitive : null;
+            }
+            if (setting instanceof me.horse.setting.ModeSetting) {
+                String wanted = norm(primitive.getAsString());
+                for (String mode : ((me.horse.setting.ModeSetting) setting).getModes()) {
+                    if (norm(mode).equals(wanted)) return new com.google.gson.JsonPrimitive(mode);
+                }
+                return null;
+            }
+            if (setting instanceof me.horse.setting.ColorSetting) {
+                String text = primitive.getAsString();
+                return text.startsWith("#") ? primitive : null;
+            }
+            if (setting instanceof me.horse.setting.StringSetting) {
+                return primitive.isString() ? primitive : null;
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
+    }
+
+    private static String norm(String name) {
+        return name.toLowerCase().replaceAll("[^a-z0-9]", "");
     }
 
     public void saveCurrent() {

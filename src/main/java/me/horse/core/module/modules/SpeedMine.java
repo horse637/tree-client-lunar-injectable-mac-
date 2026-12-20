@@ -2,22 +2,23 @@ package me.horse.core.module.modules;
 
 import me.horse.core.event.EventTarget;
 import me.horse.core.event.events.PostTickEvent;
-import me.horse.core.event.events.SendPacketEvent;
-import me.horse.mixin.IAccessorPlayerControllerMP;
 import me.horse.core.module.Module;
+import me.horse.core.property.properties.BooleanProperty;
+import me.horse.core.property.properties.FloatProperty;
 import me.horse.core.property.properties.IntProperty;
-import me.horse.core.property.properties.PercentProperty;
+import me.horse.mixin.IAccessorPlayerControllerMP;
+import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.play.client.C07PacketPlayerDigging;
+import net.minecraft.item.ItemShears;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.BlockPos;
 
 public class SpeedMine extends Module {
     private static final Minecraft mc = Minecraft.getMinecraft();
-    private boolean startedBreaking = false;
-    private boolean stoppedBreaking = false;
-    private int chanceCounter = 100;
-    public final PercentProperty speed = new PercentProperty("speed", 15);
-    public final IntProperty delay = new IntProperty("delay", 0, 0, 5);
-    public final PercentProperty chance = new PercentProperty("chance", 50);
+    public final IntProperty breakDelay = new IntProperty("break-delay", 0, 0, 5);
+    public final FloatProperty breakSpeed = new FloatProperty("break-speed", 1.4F, 1.0F, 3.0F);
+    public final BooleanProperty disableInCreative = new BooleanProperty("disable-in-creative", true);
+    public final BooleanProperty ignoreShears = new BooleanProperty("ignore-shears", false);
 
     public SpeedMine() {
         super("SpeedMine", false, 0);
@@ -25,58 +26,38 @@ public class SpeedMine extends Module {
 
     @EventTarget
     public void onPostTick(PostTickEvent event) {
-        if (!this.isEnabled()) {
+        if (!this.isEnabled() || mc.thePlayer == null || mc.theWorld == null) {
+            return;
+        }
+        if (this.disableInCreative.getValue() && mc.thePlayer.capabilities.isCreativeMode) {
+            return;
+        }
+        ItemStack held = mc.thePlayer.getHeldItem();
+        if (this.ignoreShears.getValue() && held != null && held.getItem() instanceof ItemShears) {
             return;
         }
         IAccessorPlayerControllerMP controller = (IAccessorPlayerControllerMP) mc.playerController;
-        if (this.startedBreaking) {
-            this.startedBreaking = false;
-            if (controller.tree$getIsHittingBlock() && this.chanceCounter >= 100) {
-                float curDamage = controller.tree$getCurBlockDamageMP();
-                float bonusDamage = 0.3F * (this.speed.getValue().floatValue() / 100.0F);
-                controller.tree$setCurBlockDamageMP(curDamage + bonusDamage);
-            }
+        if (controller.tree$getBlockHitDelay() > this.breakDelay.getValue()) {
+            controller.tree$setBlockHitDelay(this.breakDelay.getValue());
         }
-        if (this.stoppedBreaking) {
-            this.stoppedBreaking = false;
-            if (controller.tree$getBlockHitDelay() == 5) {
-                this.chanceCounter = this.chanceCounter % 100 + this.chance.getValue();
-                if (this.chanceCounter >= 100) {
-                    controller.tree$setBlockHitDelay(this.delay.getValue());
-                }
-            }
-        }
-    }
-
-    @EventTarget(priority = -100)
-    public void onSendPacket(SendPacketEvent event) {
-        if (!this.isEnabled() || event.isCancelled()) {
+        if (!controller.tree$getIsHittingBlock()) {
             return;
         }
-        if (event.getPacket() instanceof C07PacketPlayerDigging) {
-            C07PacketPlayerDigging packet = (C07PacketPlayerDigging) event.getPacket();
-            switch (packet.getStatus()) {
-                case START_DESTROY_BLOCK:
-                    this.startedBreaking = true;
-                    break;
-                case STOP_DESTROY_BLOCK:
-                    this.stoppedBreaking = true;
-                    break;
-            }
+        BlockPos pos = controller.tree$getCurrentBlock();
+        if (pos == null) {
+            return;
         }
-    }
-
-    @Override
-    public void onDisabled() {
-        this.startedBreaking = false;
-        this.stoppedBreaking = false;
+        Block block = mc.theWorld.getBlockState(pos).getBlock();
+        // vanilla adds one hardness step per tick, top it up so the total is break-speed times that
+        float step = block.getPlayerRelativeBlockHardness(mc.thePlayer, mc.theWorld, pos);
+        float damage = controller.tree$getCurBlockDamageMP();
+        if (damage > 0.0F && damage < 1.0F) {
+            controller.tree$setCurBlockDamageMP(Math.min(1.0F, damage + step * (this.breakSpeed.getValue() - 1.0F)));
+        }
     }
 
     @Override
     public String[] suffix() {
-        return new String[]{
-                String.format("%d%%", this.speed.getValue()),
-                String.format("%s", this.delay.getValue())
-        };
+        return new String[]{String.format("%.1fx", this.breakSpeed.getValue())};
     }
 }

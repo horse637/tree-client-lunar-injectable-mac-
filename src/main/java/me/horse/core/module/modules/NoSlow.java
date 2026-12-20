@@ -18,40 +18,47 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.passive.EntityVillager;
+import net.minecraft.item.ItemPotion;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.BlockPos;
 
 public class NoSlow extends Module {
     private static final Minecraft mc = Minecraft.getMinecraft();
     private int lastFloatSlot = -1;
-    public final ModeProperty swordMode = new ModeProperty("sword-mode", 1, new String[]{"NONE", "VANILLA"});
-    public final PercentProperty swordMotion = new PercentProperty("sword-motion", 20, () -> this.swordMode.getValue() != 0);
-    public final BooleanProperty swordSprint = new BooleanProperty("sword-sprint", true, () -> this.swordMode.getValue() != 0);
-    public final ModeProperty foodMode = new ModeProperty("food-mode", 0, new String[]{"NONE", "VANILLA", "FLOAT"});
-    public final PercentProperty foodMotion = new PercentProperty("food-motion", 20, () -> this.foodMode.getValue() != 0);
-    public final BooleanProperty foodSprint = new BooleanProperty("food-sprint", true, () -> this.foodMode.getValue() != 0);
-    public final ModeProperty bowMode = new ModeProperty("bow-mode", 0, new String[]{"NONE", "VANILLA", "FLOAT"});
-    public final PercentProperty bowMotion = new PercentProperty("bow-motion", 20, () -> this.bowMode.getValue() != 0);
-    public final BooleanProperty bowSprint = new BooleanProperty("bow-sprint", true, () -> this.bowMode.getValue() != 0);
+    public final ModeProperty mode = new ModeProperty("mode", 0, new String[]{"Vanilla", "Float"});
+    public final PercentProperty slow = new PercentProperty("slow", 0);
+    public final BooleanProperty disableSprint = new BooleanProperty("disable-sprint", false);
+    public final BooleanProperty bow = new BooleanProperty("bow", true);
+    public final BooleanProperty edibles = new BooleanProperty("edibles", true);
+    public final BooleanProperty potions = new BooleanProperty("potions", true);
+    public final BooleanProperty sword = new BooleanProperty("sword", false);
 
     public NoSlow() {
         super("NoSlow", false, 0);
     }
 
+    private boolean isDrinking() {
+        ItemStack held = mc.thePlayer.getHeldItem();
+        return held != null && held.getItem() instanceof ItemPotion;
+    }
+
     public boolean isSwordActive() {
-        return this.swordMode.getValue() != 0 && ItemUtil.isHoldingSword();
+        return this.sword.getValue() && ItemUtil.isHoldingSword();
     }
 
     public boolean isFoodActive() {
-        return this.foodMode.getValue() != 0 && ItemUtil.isEatingOrDrinking();
+        if (!ItemUtil.isEatingOrDrinking()) {
+            return false;
+        }
+        return this.isDrinking() ? this.potions.getValue() : this.edibles.getValue();
     }
 
     public boolean isBowActive() {
-        return this.bowMode.getValue() != 0 && ItemUtil.isHoldingBow();
+        return this.bow.getValue() && ItemUtil.isHoldingBow();
     }
 
     public boolean isFloatMode() {
-        return (this.foodMode.getValue() == 2 && ItemUtil.isEatingOrDrinking())
-                || (this.bowMode.getValue() == 2 && ItemUtil.isHoldingBow());
+        return this.mode.getValue() == 1 && (this.isFoodActive() || this.isBowActive());
     }
 
     public boolean isAnyActive() {
@@ -62,22 +69,11 @@ public class NoSlow extends Module {
     }
 
     public boolean canSprint() {
-        return (this.isSwordActive() && this.swordSprint.getValue())
-                || (this.isFoodActive() && this.foodSprint.getValue())
-                || (this.isBowActive() && this.bowSprint.getValue());
+        return !this.disableSprint.getValue();
     }
 
     public int getMotionMultiplier() {
-        if (ItemUtil.isHoldingSword()) {
-            return this.swordMotion.getValue();
-        }
-        if (ItemUtil.isEatingOrDrinking()) {
-            return this.foodMotion.getValue();
-        }
-        if (ItemUtil.isHoldingBow()) {
-            return this.bowMotion.getValue();
-        }
-        return 100;
+        return 100 - this.slow.getValue();
     }
 
     @EventTarget

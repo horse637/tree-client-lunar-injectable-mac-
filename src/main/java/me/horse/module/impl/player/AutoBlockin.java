@@ -37,7 +37,7 @@ public final class AutoBlockin extends Module {
     private final BooleanSetting silentAim = register(new BooleanSetting("Silent aim", true));
     private final BooleanSetting silentSwing = register(new BooleanSetting("Silent swing", true));
     private final BooleanSetting stronger = register(new BooleanSetting("Prioritize stronger blocks", true));
-    private final BooleanSetting noObsidian = register(new BooleanSetting("Don't use obsidian", true));
+    private final BooleanSetting noObsidian = register(new BooleanSetting("Disable obsidian", true));
     private final BooleanSetting showPercent = register(new BooleanSetting("Show percentage", true));
     private final BooleanSetting hold = register(new BooleanSetting("Hold", false));
     private final BooleanSetting disableDone = register(new BooleanSetting("Disable when complete", true));

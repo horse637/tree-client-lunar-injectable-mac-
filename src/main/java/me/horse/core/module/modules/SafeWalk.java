@@ -15,12 +15,12 @@ import net.minecraft.client.Minecraft;
 public class SafeWalk extends Module {
     private static final Minecraft mc = Minecraft.getMinecraft();
     public final FloatProperty motion = new FloatProperty("motion", 1.0F, 0.5F, 1.0F);
-    public final FloatProperty speedMotion = new FloatProperty("speed-motion", 1.0F, 0.5F, 1.5F);
-    public final BooleanProperty air = new BooleanProperty("air", false);
-    public final BooleanProperty directionCheck = new BooleanProperty("direction-check", true);
-    public final BooleanProperty pitchCheck = new BooleanProperty("pitch-check", true);
-    public final BooleanProperty requirePress = new BooleanProperty("require-press", false);
-    public final BooleanProperty blocksOnly = new BooleanProperty("blocks-only", true);
+    public final FloatProperty speedMotion = new FloatProperty("speed-motion", 1.0F, 0.5F, 1.5F, () -> false);
+    public final BooleanProperty air = new BooleanProperty("air", false, () -> false);
+    public final BooleanProperty directionCheck = new BooleanProperty("not-moving-forward", false);
+    public final BooleanProperty pitchCheck = new BooleanProperty("looking-down", false);
+    public final BooleanProperty requirePress = new BooleanProperty("require-press", false, () -> false);
+    public final BooleanProperty blocksOnly = new BooleanProperty("holding-blocks", false);
 
     public SafeWalk() {
         super("SafeWalk", false, 0);

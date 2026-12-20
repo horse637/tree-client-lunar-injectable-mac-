@@ -6,7 +6,6 @@ import me.horse.core.event.events.RightClickMouseEvent;
 import me.horse.core.event.events.TickEvent;
 import me.horse.mixin.IAccessorMinecraft;
 import me.horse.core.module.Module;
-import me.horse.core.property.properties.BooleanProperty;
 import me.horse.core.property.properties.FloatProperty;
 import me.horse.core.property.properties.IntProperty;
 import me.horse.core.util.RotationUtil;
@@ -21,10 +20,9 @@ public class FastPlace extends Module {
     private static final Minecraft mc = Minecraft.getMinecraft();
     private long lastPlace;
     private long lastFrame;
-    public final FloatProperty delay = new FloatProperty("delay", 1.0F, 0.0F, 3.0F);
-    public final IntProperty maxCps = new IntProperty("max-cps", 30, 1, 40);
-    public final BooleanProperty blocksOnly = new BooleanProperty("blocks-only", true);
-    public final BooleanProperty placeFix = new BooleanProperty("place-fix", true);
+    private long heldSince = -1L;
+    public final IntProperty maxCps = new IntProperty("maximum-cps", 30, 1, 40);
+    public final FloatProperty activateDelay = new FloatProperty("activate-delay", 0.0F, 0.0F, 500.0F);
 
     public FastPlace() {
         super("FastPlace", false, 0);
@@ -38,9 +36,6 @@ public class FastPlace extends Module {
                 return false;
             }
             if (item instanceof ItemBlock) {
-                if (!this.placeFix.getValue()) {
-                    return true;
-                }
                 MovingObjectPosition mop = RotationUtil.rayTraceBlocks(
                         mc.thePlayer.rotationYaw,
                         mc.thePlayer.rotationPitch,
@@ -52,12 +47,19 @@ public class FastPlace extends Module {
                         && ((ItemBlock) item).canPlaceBlockOnSide(mc.theWorld, mop.getBlockPos(), mop.sideHit, mc.thePlayer, stack);
             }
         }
-        return !this.blocksOnly.getValue();
+        return false;
     }
 
     private boolean active() {
-        return this.isEnabled() && mc.currentScreen == null && mc.thePlayer != null
-                && mc.gameSettings.keyBindUseItem.isKeyDown() && this.canFastPlace();
+        if (!this.isEnabled() || mc.currentScreen != null || mc.thePlayer == null || !mc.gameSettings.keyBindUseItem.isKeyDown()) {
+            this.heldSince = -1L;
+            return false;
+        }
+        long now = System.currentTimeMillis();
+        if (this.heldSince < 0L) {
+            this.heldSince = now;
+        }
+        return now - this.heldSince >= (long) this.activateDelay.getValue().floatValue() && this.canFastPlace();
     }
 
     // vanilla only places on ticks (20 cps max), so placing runs per frame and vanilla's timer just stays parked
@@ -74,7 +76,7 @@ public class FastPlace extends Module {
         if (!this.active()) {
             return;
         }
-        long interval = Math.max((long) (this.delay.getValue() * 50.0F), 1000L / this.maxCps.getValue());
+        long interval = 1000L / this.maxCps.getValue();
         long now = System.currentTimeMillis();
         if (now - this.lastPlace >= interval) {
             this.lastPlace = now;
