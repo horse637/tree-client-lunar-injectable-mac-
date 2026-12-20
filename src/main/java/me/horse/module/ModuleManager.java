@@ -21,7 +21,7 @@ import java.util.stream.Stream;
 
 public final class ModuleManager {
     private final EventBus bus;
-    private final Map<Class<? extends Module>, Module> modules = new LinkedHashMap<>();
+    private final Map<Class<?>, Module> modules = new LinkedHashMap<>();
 
     public ModuleManager(EventBus bus) {
         this.bus = bus;
@@ -53,13 +53,46 @@ public final class ModuleManager {
                 new ClickGuiModule()
         ).forEach(this::add);
 
+        addEngineModules();
+
         modules.values().stream()
                 .filter(Module::isEnabledByDefault)
                 .forEach(m -> m.setEnabled(true));
     }
 
+    // engine modules replace ours with the same name; ours stay where it has nothing
+    private void addEngineModules() {
+        if (me.horse.port.Engine.INSTANCE == null) return;
+        java.util.Map<String, String> alias = new java.util.HashMap<>();
+        alias.put("noslow", "noslowdown");
+        alias.put("invwalk", "inventorymove");
+        alias.put("displace", "displacement");
+        alias.put("nohitdelay", "noclickdelay");
+        alias.put("fastmine", "fastuse");
+        alias.put("timer", "gamespeed");
+        for (me.horse.port.module.Module m : me.horse.port.Engine.INSTANCE.moduleManager.objects) {
+            me.horse.port.bridge.PortModule bridged = new me.horse.port.bridge.PortModule(m);
+            String key = norm(bridged.getName());
+            modules.entrySet().removeIf(e -> {
+                String n = norm(e.getValue().getName());
+                return n.equals(key) || key.equals(alias.get(n));
+            });
+            modules.put(m.getClass(), bridged);
+        }
+    }
+
+    private static String norm(String name) {
+        return name.toLowerCase().replaceAll("[^a-z]", "");
+    }
+
     private void add(Module module) {
         modules.put(module.getClass(), module);
+    }
+
+    public void syncEngine() {
+        for (Module m : modules.values()) {
+            if (m instanceof me.horse.port.bridge.PortModule) ((me.horse.port.bridge.PortModule) m).sync();
+        }
     }
 
     public void onKey(int key) {

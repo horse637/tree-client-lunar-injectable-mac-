@@ -40,8 +40,8 @@ public final class Tree {
         eventBus.subscribe(Projection.INSTANCE);
         configManager = new ConfigManager(new File(Minecraft.getMinecraft().mcDataDir, MOD_ID), moduleManager);
 
-        moduleManager.init();
         startEngine();
+        moduleManager.init();
         configManager.load(ConfigManager.DEFAULT_PROFILE);
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
@@ -75,6 +75,7 @@ public final class Tree {
     }
 
     public void endTick() {
+        moduleManager.syncEngine();
         if (!menuQueued) return;
         menuQueued = false;
         moduleManager.get(ClickGuiModule.class).openMenu();
