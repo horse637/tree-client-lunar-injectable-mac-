@@ -24,7 +24,7 @@ public class Sprint extends Module {
         if (!this.fovFix.getValue()) {
             return false;
         }
-        AttributeModifier sprintingModifier = ((IAccessorEntityLivingBase) mc.thePlayer).getSprintingSpeedBoostModifier();
+        AttributeModifier sprintingModifier = ((IAccessorEntityLivingBase) mc.thePlayer).tree$getSprintingSpeedBoostModifier();
         if (attribute.getModifier(sprintingModifier.getID()) != null) {
             return false;
         }

@@ -6,6 +6,6 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(EntityRenderer.class)
 public interface IAccessorEntityRenderer {
-    @Invoker
-    void callSetupCameraTransform(float partialTicks, int pass);
+    @Invoker("setupCameraTransform")
+    void tree$callSetupCameraTransform(float partialTicks, int pass);
 }

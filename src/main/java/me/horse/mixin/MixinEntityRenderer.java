@@ -65,10 +65,10 @@ public abstract class MixinEntityRenderer {
         KillAura killAura = (KillAura) Core.moduleManager.modules.get(KillAura.class);
         if (killAura.isEnabled() && killAura.shouldFakeBlock()) {
             IAccessorEntityPlayer playerAccessor = (IAccessorEntityPlayer) this.mc.thePlayer;
-            this.savedItemInUse = new Box<>(playerAccessor.getItemInUse());
-            playerAccessor.setItemInUse(this.mc.thePlayer.inventory.getCurrentItem());
-            this.savedItemInUseCount = new Box<>(playerAccessor.getItemInUseCount());
-            playerAccessor.setItemInUseCount(69000);
+            this.savedItemInUse = new Box<>(playerAccessor.tree$getItemInUse());
+            playerAccessor.tree$setItemInUse(this.mc.thePlayer.inventory.getCurrentItem());
+            this.savedItemInUseCount = new Box<>(playerAccessor.tree$getItemInUseCount());
+            playerAccessor.tree$setItemInUseCount(69000);
         }
     }
 
@@ -92,11 +92,11 @@ public abstract class MixinEntityRenderer {
             this.spoofedSlot = null;
         }
         if (this.savedItemInUse != null) {
-            ((IAccessorEntityPlayer) this.mc.thePlayer).setItemInUse(this.savedItemInUse.value);
+            ((IAccessorEntityPlayer) this.mc.thePlayer).tree$setItemInUse(this.savedItemInUse.value);
             this.savedItemInUse = null;
         }
         if (this.savedItemInUseCount != null) {
-            ((IAccessorEntityPlayer) this.mc.thePlayer).setItemInUseCount(this.savedItemInUseCount.value);
+            ((IAccessorEntityPlayer) this.mc.thePlayer).tree$setItemInUseCount(this.savedItemInUseCount.value);
             this.savedItemInUseCount = null;
         }
     }
@@ -217,7 +217,7 @@ public abstract class MixinEntityRenderer {
                 return false;
             }
         }
-        return ((IAccessorEntityLivingBase) entity).getActivePotionsMap().containsKey(potion.id);
+        return ((IAccessorEntityLivingBase) entity).tree$getActivePotionsMap().containsKey(potion.id);
     }
 
     @Redirect(
@@ -231,7 +231,7 @@ public abstract class MixinEntityRenderer {
                 return false;
             }
         }
-        return ((IAccessorEntityLivingBase) entity).getActivePotionsMap().containsKey(potion.id);
+        return ((IAccessorEntityLivingBase) entity).tree$getActivePotionsMap().containsKey(potion.id);
     }
 
     @Redirect(
@@ -245,7 +245,7 @@ public abstract class MixinEntityRenderer {
                 return false;
             }
         }
-        return ((IAccessorEntityLivingBase) player).getActivePotionsMap().containsKey(potion.id);
+        return ((IAccessorEntityLivingBase) player).tree$getActivePotionsMap().containsKey(potion.id);
     }
 
     @Unique

@@ -31,18 +31,18 @@ public class SpeedMine extends Module {
         IAccessorPlayerControllerMP controller = (IAccessorPlayerControllerMP) mc.playerController;
         if (this.startedBreaking) {
             this.startedBreaking = false;
-            if (controller.getIsHittingBlock() && this.chanceCounter >= 100) {
-                float curDamage = controller.getCurBlockDamageMP();
+            if (controller.tree$getIsHittingBlock() && this.chanceCounter >= 100) {
+                float curDamage = controller.tree$getCurBlockDamageMP();
                 float bonusDamage = 0.3F * (this.speed.getValue().floatValue() / 100.0F);
-                controller.setCurBlockDamageMP(curDamage + bonusDamage);
+                controller.tree$setCurBlockDamageMP(curDamage + bonusDamage);
             }
         }
         if (this.stoppedBreaking) {
             this.stoppedBreaking = false;
-            if (controller.getBlockHitDelay() == 5) {
+            if (controller.tree$getBlockHitDelay() == 5) {
                 this.chanceCounter = this.chanceCounter % 100 + this.chance.getValue();
                 if (this.chanceCounter >= 100) {
-                    controller.setBlockHitDelay(this.delay.getValue());
+                    controller.tree$setBlockHitDelay(this.delay.getValue());
                 }
             }
         }

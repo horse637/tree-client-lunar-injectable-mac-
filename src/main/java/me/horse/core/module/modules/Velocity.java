@@ -52,7 +52,7 @@ public class Velocity extends Module {
     }
 
     private boolean isInLiquidOrWeb() {
-        return mc.thePlayer.isInWater() || mc.thePlayer.isInLava() || ((IAccessorEntity) mc.thePlayer).getIsInWeb();
+        return mc.thePlayer.isInWater() || mc.thePlayer.isInLava() || ((IAccessorEntity) mc.thePlayer).tree$getIsInWeb();
     }
 
     @EventTarget

@@ -7,5 +7,5 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(C03PacketPlayer.class)
 public interface IAccessorC03PacketPlayer {
     @Accessor("onGround")
-    void setOnGround(boolean onGround);
+    void tree$setOnGround(boolean onGround);
 }

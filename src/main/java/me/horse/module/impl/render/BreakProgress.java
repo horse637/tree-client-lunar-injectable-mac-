@@ -3,8 +3,8 @@ package me.horse.module.impl.render;
 import me.horse.event.Listener;
 import me.horse.event.Subscribe;
 import me.horse.event.impl.Render2DEvent;
-import me.horse.mixin.AccessorPlayerController;
-import me.horse.mixin.AccessorRenderGlobal;
+import me.horse.mixin.IAccessorPlayerControllerMP;
+import me.horse.mixin.IAccessorRenderGlobal;
 import me.horse.module.Category;
 import me.horse.module.Module;
 import me.horse.module.ModuleInfo;
@@ -64,14 +64,14 @@ public final class BreakProgress extends Module {
         if (!isInGame()) return;
         long now = System.currentTimeMillis();
         Map<BlockPos, Float> live = new HashMap<>();
-        for (DestroyBlockProgress p : ((AccessorRenderGlobal) mc.renderGlobal).getDamagedBlocks().values()) {
+        for (DestroyBlockProgress p : ((IAccessorRenderGlobal) mc.renderGlobal).tree$getDamagedBlocks().values()) {
             if (p.getPosition() == null) continue;
             // ours is handled below with the exact value
-            if (p.getPosition().equals(((AccessorPlayerController) mc.playerController).getCurrentBlock())) continue;
+            if (p.getPosition().equals(((IAccessorPlayerControllerMP) mc.playerController).tree$getCurrentBlock())) continue;
             live.put(p.getPosition(), (p.getPartialBlockDamage() + 1) / 10f);
         }
-        AccessorPlayerController pc = (AccessorPlayerController) mc.playerController;
-        if (showManual.isEnabled() && pc.getIsHittingBlock() && pc.getCurrentBlock() != null) live.put(pc.getCurrentBlock(), pc.getCurBlockDamageMP());
+        IAccessorPlayerControllerMP pc = (IAccessorPlayerControllerMP) mc.playerController;
+        if (showManual.isEnabled() && pc.tree$getIsHittingBlock() && pc.tree$getCurrentBlock() != null) live.put(pc.tree$getCurrentBlock(), pc.tree$getCurBlockDamageMP());
 
         for (Map.Entry<BlockPos, Float> en : live.entrySet()) {
             float[] s = shown.computeIfAbsent(en.getKey(), k -> new float[]{0, fadeIn.isEnabled() ? 0 : 1, now});

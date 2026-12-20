@@ -20,8 +20,8 @@ public class NoJumpDelay extends Module {
         if (!this.isEnabled()) {
             return;
         }
-        ((IAccessorEntityLivingBase) mc.thePlayer).setJumpTicks(
-            Math.min(((IAccessorEntityLivingBase) mc.thePlayer).getJumpTicks(), this.delay.getValue() + 1)
+        ((IAccessorEntityLivingBase) mc.thePlayer).tree$setJumpTicks(
+            Math.min(((IAccessorEntityLivingBase) mc.thePlayer).tree$getJumpTicks(), this.delay.getValue() + 1)
         );
     }
 

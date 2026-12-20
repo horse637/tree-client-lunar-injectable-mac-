@@ -6,6 +6,6 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(C0DPacketCloseWindow.class)
 public interface IAccessorC0DPacketCloseWindow {
-    @Accessor
-    int getWindowId();
+    @Accessor("windowId")
+    int tree$getWindowId();
 }

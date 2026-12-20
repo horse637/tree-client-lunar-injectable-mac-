@@ -87,9 +87,9 @@ public class Trajectories extends Module {
 
         float yaw = mc.thePlayer.rotationYaw;
         float pitch = mc.thePlayer.rotationPitch;
-        double posX = accessorRenderManager.getRenderPosX() - (double) MathHelper.cos(yaw / 180.0f * (float) Math.PI) * 0.16;
-        double posY = accessorRenderManager.getRenderPosY() + (double) mc.thePlayer.getEyeHeight() - (double) 0.1f;
-        double posZ = accessorRenderManager.getRenderPosZ() - (double) MathHelper.sin(yaw / 180.0f * (float) Math.PI) * 0.16;
+        double posX = accessorRenderManager.tree$getRenderPosX() - (double) MathHelper.cos(yaw / 180.0f * (float) Math.PI) * 0.16;
+        double posY = accessorRenderManager.tree$getRenderPosY() + (double) mc.thePlayer.getEyeHeight() - (double) 0.1f;
+        double posZ = accessorRenderManager.tree$getRenderPosZ() - (double) MathHelper.sin(yaw / 180.0f * (float) Math.PI) * 0.16;
         double motionFactor = isBow ? 1.0 : 0.4;
         double motionX = (double) (MathHelper.sin(yaw / 180.0f * (float) Math.PI) * MathHelper.cos(pitch / 180.0f * (float) Math.PI)) * motionFactor * -1.0;
         double motionY = (double) MathHelper.sin(pitch / 180.0f * (float) Math.PI) * motionFactor * -1.0;
@@ -162,9 +162,9 @@ public class Trajectories extends Module {
             }
             motionY -= (double) gravity;
             pathPoints.add(new Vec3(
-                    posX - accessorRenderManager.getRenderPosX(),
-                    posY - accessorRenderManager.getRenderPosY(),
-                    posZ - accessorRenderManager.getRenderPosZ()
+                    posX - accessorRenderManager.tree$getRenderPosX(),
+                    posY - accessorRenderManager.tree$getRenderPosY(),
+                    posZ - accessorRenderManager.tree$getRenderPosZ()
             ));
         }
 
@@ -181,9 +181,9 @@ public class Trajectories extends Module {
             Tessellator.getInstance().draw();
             GlStateManager.pushMatrix();
             GlStateManager.translate(
-                    posX - accessorRenderManager.getRenderPosX(),
-                    posY - accessorRenderManager.getRenderPosY(),
-                    posZ - accessorRenderManager.getRenderPosZ()
+                    posX - accessorRenderManager.tree$getRenderPosX(),
+                    posY - accessorRenderManager.tree$getRenderPosY(),
+                    posZ - accessorRenderManager.tree$getRenderPosZ()
             );
             if (landingPosition != null) {
                 switch (landingPosition.sideHit.getAxis()) {

@@ -167,7 +167,7 @@ public abstract class MixinEntityPlayerSP extends MixinEntityPlayer {
                 return false;
             }
         }
-        return ((IAccessorEntityLivingBase) player).getActivePotionsMap().containsKey(potion.id);
+        return ((IAccessorEntityLivingBase) player).tree$getActivePotionsMap().containsKey(potion.id);
     }
 
     @Shadow

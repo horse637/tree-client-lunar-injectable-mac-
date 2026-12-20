@@ -130,7 +130,7 @@ public class RotationUtil {
     }
 
     public static MovingObjectPosition rayTraceBlocks(Vec3 eyePos, float yaw, float pitch, double range) {
-        Vec3 lookVec = ((IAccessorEntity) mc.thePlayer).callGetVectorForRotation(pitch, yaw);
+        Vec3 lookVec = ((IAccessorEntity) mc.thePlayer).tree$callGetVectorForRotation(pitch, yaw);
         Vec3 endVec = eyePos.addVector(lookVec.xCoord * range, lookVec.yCoord * range, lookVec.zCoord * range);
         return mc.theWorld.rayTraceBlocks(eyePos, endVec);
     }
@@ -147,7 +147,7 @@ public class RotationUtil {
     }
 
     public static MovingObjectPosition interceptBox(AxisAlignedBB box, Vec3 eyePos, float yaw, float pitch, double range) {
-        Vec3 lookVec = ((IAccessorEntity) mc.thePlayer).callGetVectorForRotation(pitch, yaw);
+        Vec3 lookVec = ((IAccessorEntity) mc.thePlayer).tree$callGetVectorForRotation(pitch, yaw);
         Vec3 endVec = eyePos.addVector(lookVec.xCoord * range, lookVec.yCoord * range, lookVec.zCoord * range);
         return box.calculateIntercept(eyePos, endVec);
     }

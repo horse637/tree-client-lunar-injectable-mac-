@@ -59,7 +59,7 @@ public class FastPlace extends Module {
         if (!this.isEnabled()) {
             return;
         }
-        int rightClickDelay = ((IAccessorMinecraft) mc).getRightClickDelayTimer();
+        int rightClickDelay = ((IAccessorMinecraft) mc).tree$getRightClickDelayTimer();
         if (rightClickDelay == 4) {
             this.delayMs += (long) (50.0F * this.delay.getValue());
         }
@@ -67,7 +67,7 @@ public class FastPlace extends Module {
             this.delayMs -= 50L;
         }
         if (this.delayMs <= 0L && rightClickDelay > 1 && this.canFastPlace()) {
-            ((IAccessorMinecraft) mc).setRightClickDelayTimer(0);
+            ((IAccessorMinecraft) mc).tree$setRightClickDelayTimer(0);
         }
     }
 

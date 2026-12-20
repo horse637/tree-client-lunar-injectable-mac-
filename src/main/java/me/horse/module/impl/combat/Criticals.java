@@ -7,7 +7,7 @@ import me.horse.event.impl.FrameEvent;
 import me.horse.event.impl.MoveInputEvent;
 import me.horse.event.impl.PacketEvent;
 import me.horse.event.impl.TickEvent;
-import me.horse.mixin.AccessorMinecraft;
+import me.horse.mixin.IAccessorMinecraft;
 import me.horse.module.Category;
 import me.horse.module.Module;
 import me.horse.module.ModuleInfo;
@@ -65,7 +65,7 @@ public final class Criticals extends Module {
     }
 
     private Timer timer() {
-        return ((AccessorMinecraft) mc).getTimer();
+        return ((IAccessorMinecraft) mc).tree$getTimer();
     }
 
     private void resetTimer() {

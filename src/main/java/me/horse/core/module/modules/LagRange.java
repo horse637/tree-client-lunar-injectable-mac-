@@ -98,7 +98,7 @@ public class LagRange extends Module {
 
         BedNuker bedNuker = (BedNuker) Core.moduleManager.modules.get(BedNuker.class);
         if ((bedNuker.isEnabled() && bedNuker.isBreaking())
-                || ((IAccessorPlayerControllerMP) mc.playerController).getIsHittingBlock()
+                || ((IAccessorPlayerControllerMP) mc.playerController).tree$getIsHittingBlock()
                 || (mc.thePlayer.isUsingItem() && !mc.thePlayer.isBlocking())
                 || (this.weaponsOnly.getValue() && !ItemUtil.isHoldingWeapon() && (!this.allowTools.getValue() || !ItemUtil.isHoldingTool()))) {
             this.tickIndex = -1;
@@ -196,9 +196,9 @@ public class LagRange extends Module {
                     y + (double) mc.thePlayer.height,
                     z + (double) mc.thePlayer.width / 2.0
             ).expand(borderSize, borderSize, borderSize).offset(
-                    -renderManager.getRenderPosX(),
-                    -renderManager.getRenderPosY(),
-                    -renderManager.getRenderPosZ()
+                    -renderManager.tree$getRenderPosX(),
+                    -renderManager.tree$getRenderPosY(),
+                    -renderManager.tree$getRenderPosZ()
             );
             RenderUtil.enableRenderState();
             RenderUtil.drawFilledBox(box, renderColor.getRed(), renderColor.getGreen(), renderColor.getBlue(), 63);

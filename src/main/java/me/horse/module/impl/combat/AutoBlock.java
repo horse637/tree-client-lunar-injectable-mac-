@@ -6,7 +6,7 @@ import me.horse.event.impl.AttackEvent;
 import me.horse.event.impl.PlaceEvent;
 import me.horse.event.impl.TickEvent;
 import me.horse.event.impl.UpdateEvent;
-import me.horse.mixin.AccessorEntityPlayer;
+import me.horse.mixin.IAccessorEntityPlayer;
 import me.horse.module.Category;
 import me.horse.module.Module;
 import me.horse.module.ModuleInfo;
@@ -114,7 +114,7 @@ public final class AutoBlock extends Module {
         if (cooldownTicks > 0) cooldownTicks--;
         if (lagTicks > 0 && --lagTicks == 0) LagManager.clear(this);
         faking = false;
-        if (faked && !mc.thePlayer.isUsingItem()) ((AccessorEntityPlayer) mc.thePlayer).setItemInUseCount(0);
+        if (faked && !mc.thePlayer.isUsingItem()) ((IAccessorEntityPlayer) mc.thePlayer).tree$setItemInUseCount(0);
         faked = false;
         if (!mc.inGameHasFocus || !(mc.thePlayer.getHeldItem() != null && mc.thePlayer.getHeldItem().getItem() instanceof ItemSword)) {
             if (overriding) release();
@@ -153,7 +153,7 @@ public final class AutoBlock extends Module {
     @Subscribe
     private final Listener<UpdateEvent> onUpdate = e -> {
         if (e.isPre() || !faking || mc.thePlayer.isUsingItem()) return;
-        ((AccessorEntityPlayer) mc.thePlayer).setItemInUseCount(1);
+        ((IAccessorEntityPlayer) mc.thePlayer).tree$setItemInUseCount(1);
         faked = true;
     };
 

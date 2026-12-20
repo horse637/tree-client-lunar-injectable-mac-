@@ -9,15 +9,15 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(EntityLivingBase.class)
 public interface IAccessorEntityLivingBase {
-    @Accessor
-    Map<Integer, PotionEffect> getActivePotionsMap();
+    @Accessor("activePotionsMap")
+    Map<Integer, PotionEffect> tree$getActivePotionsMap();
 
-    @Accessor
-    AttributeModifier getSprintingSpeedBoostModifier();
+    @Accessor("sprintingSpeedBoostModifier")
+    AttributeModifier tree$getSprintingSpeedBoostModifier();
 
-    @Accessor
-    int getJumpTicks();
+    @Accessor("jumpTicks")
+    int tree$getJumpTicks();
 
-    @Accessor
-    void setJumpTicks(int jumpTicks);
+    @Accessor("jumpTicks")
+    void tree$setJumpTicks(int jumpTicks);
 }

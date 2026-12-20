@@ -141,9 +141,9 @@ public class NameTags extends Module {
             if (StringUtils.isBlank(EnumChatFormatting.getTextWithoutFormattingCodes(entityName))) {
                 continue;
             }
-            double renderX = MathUtil.lerp(entity.lastTickPosX, entity.posX, event.getPartialTicks()) - renderManager.getRenderPosX();
-            double renderY = MathUtil.lerp(entity.lastTickPosY, entity.posY, event.getPartialTicks()) - renderManager.getRenderPosY() + (double) entity.getEyeHeight();
-            double renderZ = MathUtil.lerp(entity.lastTickPosZ, entity.posZ, event.getPartialTicks()) - renderManager.getRenderPosZ();
+            double renderX = MathUtil.lerp(entity.lastTickPosX, entity.posX, event.getPartialTicks()) - renderManager.tree$getRenderPosX();
+            double renderY = MathUtil.lerp(entity.lastTickPosY, entity.posY, event.getPartialTicks()) - renderManager.tree$getRenderPosY() + (double) entity.getEyeHeight();
+            double renderZ = MathUtil.lerp(entity.lastTickPosZ, entity.posZ, event.getPartialTicks()) - renderManager.tree$getRenderPosZ();
             double entityDistance = mc.getRenderViewEntity().getDistanceToEntity(entity);
             GlStateManager.pushMatrix();
             GlStateManager.translate(renderX, renderY + (entity.isSneaking() ? 0.225 : 0.4), renderZ);

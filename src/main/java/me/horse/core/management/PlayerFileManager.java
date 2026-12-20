@@ -28,17 +28,17 @@ public abstract class PlayerFileManager {
             try {
                 Files.createDirectories(this.file.toPath().getParent());
                 if (this.file.createNewFile()) {
-                    ((IAccessorMinecraft) mc).getLogger().info("Created: {}", this.file.getName());
+                    ((IAccessorMinecraft) mc).tree$getLogger().info("Created: {}", this.file.getName());
                 }
             } catch (Exception exception) {
-                ((IAccessorMinecraft) mc).getLogger().error(exception.getMessage());
+                ((IAccessorMinecraft) mc).tree$getLogger().error(exception.getMessage());
             }
         }
         try (FileReader fileReader = new FileReader(this.file);
              BufferedReader bufferedReader = new BufferedReader(fileReader)) {
             this.players.addAll(bufferedReader.lines().map(String::trim).collect(Collectors.toList()));
         } catch (Exception exception) {
-            ((IAccessorMinecraft) mc).getLogger().error(exception.getMessage());
+            ((IAccessorMinecraft) mc).tree$getLogger().error(exception.getMessage());
         }
     }
 
@@ -47,7 +47,7 @@ public abstract class PlayerFileManager {
              PrintWriter printWriter = new PrintWriter(fileWriter)) {
             printWriter.print(String.join("\n", this.players));
         } catch (Exception exception) {
-            ((IAccessorMinecraft) mc).getLogger().error(exception.getMessage());
+            ((IAccessorMinecraft) mc).tree$getLogger().error(exception.getMessage());
         }
     }
 

@@ -8,9 +8,9 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(Entity.class)
 public interface IAccessorEntity {
-    @Accessor
-    boolean getIsInWeb();
+    @Accessor("isInWeb")
+    boolean tree$getIsInWeb();
 
-    @Invoker
-    Vec3 callGetVectorForRotation(float pitch, float yaw);
+    @Invoker("getVectorForRotation")
+    Vec3 tree$callGetVectorForRotation(float pitch, float yaw);
 }

@@ -215,7 +215,7 @@ public class KillAura extends Module {
         if (!canHit) {
             return false;
         }
-        ((IAccessorPlayerControllerMP) mc.playerController).callSyncCurrentPlayItem();
+        ((IAccessorPlayerControllerMP) mc.playerController).tree$callSyncCurrentPlayItem();
         PacketUtil.sendPacket(new C02PacketUseEntity(this.target.entity, C02PacketUseEntity.Action.ATTACK));
         if (mc.playerController.getCurrentGameType() != WorldSettings.GameType.SPECTATOR) {
             PlayerUtil.attackEntity(this.target.entity);
@@ -225,7 +225,7 @@ public class KillAura extends Module {
     }
 
     private void startBlock() {
-        ((IAccessorPlayerControllerMP) mc.playerController).callSyncCurrentPlayItem();
+        ((IAccessorPlayerControllerMP) mc.playerController).tree$callSyncCurrentPlayItem();
         this.sendBlockUse(mc.thePlayer.getHeldItem());
     }
 
@@ -249,7 +249,7 @@ public class KillAura extends Module {
         if (hit == null) {
             return;
         }
-        ((IAccessorPlayerControllerMP) mc.playerController).callSyncCurrentPlayItem();
+        ((IAccessorPlayerControllerMP) mc.playerController).tree$callSyncCurrentPlayItem();
         PacketUtil.sendPacket(new C02PacketUseEntity(
                 this.target.entity,
                 new Vec3(hit.hitVec.xCoord - this.target.x, hit.hitVec.yCoord - this.target.y, hit.hitVec.zCoord - this.target.z)
@@ -446,7 +446,7 @@ public class KillAura extends Module {
         if (this.inventoryCheck.getValue() && mc.currentScreen instanceof GuiContainer) {
             return false;
         }
-        if (((IAccessorPlayerControllerMP) mc.playerController).getIsHittingBlock()) {
+        if (((IAccessorPlayerControllerMP) mc.playerController).tree$getIsHittingBlock()) {
             return false;
         }
         Scaffold scaffold = (Scaffold) Core.moduleManager.modules.get(Scaffold.class);
@@ -478,7 +478,7 @@ public class KillAura extends Module {
         if (!this.isEnabled()) {
             return;
         }
-        int syncedSlot = ((IAccessorPlayerControllerMP) mc.playerController).getCurrentPlayerItem();
+        int syncedSlot = ((IAccessorPlayerControllerMP) mc.playerController).tree$getCurrentPlayerItem();
         boolean canEngage = this.canEngageTarget();
         boolean canAttackThisTick = canEngage;
         boolean shouldBlock = canEngage && this.canAutoBlock();
@@ -504,7 +504,7 @@ public class KillAura extends Module {
                     case 5: {
                         int spoofSlot = this.findSpoofSlot(syncedSlot);
                         PacketUtil.sendPacket(new C09PacketHeldItemChange(spoofSlot));
-                        ((IAccessorPlayerControllerMP) mc.playerController).setCurrentPlayerItem(spoofSlot);
+                        ((IAccessorPlayerControllerMP) mc.playerController).tree$setCurrentPlayerItem(spoofSlot);
                         canAttackThisTick = false;
                         break;
                     }
@@ -639,7 +639,7 @@ public class KillAura extends Module {
                                 if (this.isUsingSword()) {
                                     int spoofSlot = this.findSpoofSlot(syncedSlot);
                                     PacketUtil.sendPacket(new C09PacketHeldItemChange(spoofSlot));
-                                    ((IAccessorPlayerControllerMP) mc.playerController).setCurrentPlayerItem(spoofSlot);
+                                    ((IAccessorPlayerControllerMP) mc.playerController).tree$setCurrentPlayerItem(spoofSlot);
                                     canAttackThisTick = false;
                                 }
                                 if (this.blockHoldRemaining <= 0L) {
@@ -691,7 +691,7 @@ public class KillAura extends Module {
                                         int swordSlot = this.findSecondarySwordSlot(syncedSlot);
                                         if (swordSlot != -1) {
                                             PacketUtil.sendPacket(new C09PacketHeldItemChange(swordSlot));
-                                            ((IAccessorPlayerControllerMP) mc.playerController).setCurrentPlayerItem(swordSlot);
+                                            ((IAccessorPlayerControllerMP) mc.playerController).tree$setCurrentPlayerItem(swordSlot);
                                             this.sendBlockUse(mc.thePlayer.inventory.getStackInSlot(swordSlot));
                                         } else {
                                             this.releaseBlock();

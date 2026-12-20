@@ -108,7 +108,7 @@ public class LongJump extends Module {
             if (fireballSlot != -1) {
                 this.previousSlot = mc.thePlayer.inventory.currentItem;
                 mc.thePlayer.inventory.currentItem = fireballSlot;
-                ((IAccessorPlayerControllerMP) mc.playerController).callSyncCurrentPlayItem();
+                ((IAccessorPlayerControllerMP) mc.playerController).tree$callSyncCurrentPlayItem();
                 PacketUtil.sendPacket(new C08PacketPlayerBlockPlacement(mc.thePlayer.getHeldItem()));
                 this.fireballTimer.reset();
                 this.thrown = true;

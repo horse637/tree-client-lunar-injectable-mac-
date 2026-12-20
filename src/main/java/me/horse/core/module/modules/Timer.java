@@ -39,7 +39,7 @@ public class Timer extends Module {
     }
 
     private boolean shouldReleaseBalance() {
-        return this.cancelledPackets >= 10 || ((IAccessorEntityPlayerSP) mc.thePlayer).getPositionUpdateTicks() >= 20;
+        return this.cancelledPackets >= 10 || ((IAccessorEntityPlayerSP) mc.thePlayer).tree$getPositionUpdateTicks() >= 20;
     }
 
     @EventTarget
@@ -57,7 +57,7 @@ public class Timer extends Module {
             return;
         }
         this.timerModified = true;
-        ((IAccessorMinecraft) mc).getTimer().timerSpeed = this.speed.getValue();
+        ((IAccessorMinecraft) mc).tree$getTimer().timerSpeed = this.speed.getValue();
     }
 
     @EventTarget(priority = -1000)
@@ -138,7 +138,7 @@ public class Timer extends Module {
     public void onDisabled() {
         if (this.timerModified) {
             this.timerModified = false;
-            ((IAccessorMinecraft) mc).getTimer().timerSpeed = 1.0F;
+            ((IAccessorMinecraft) mc).tree$getTimer().timerSpeed = 1.0F;
         }
         this.cancelledPackets = 0;
     }

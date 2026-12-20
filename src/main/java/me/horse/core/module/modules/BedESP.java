@@ -96,7 +96,7 @@ public class BedESP extends Module {
                                 Math.max((double) headNeighbor.getX() + 1.0, (double) footNeighbor.getX() + 1.0),
                                 (double) headNeighbor.getY() + 1.0,
                                 Math.max((double) headNeighbor.getZ() + 1.0, (double) footNeighbor.getZ() + 1.0)
-                        ).offset(-renderManager.getRenderPosX(), -renderManager.getRenderPosY(), -renderManager.getRenderPosZ());
+                        ).offset(-renderManager.tree$getRenderPosX(), -renderManager.tree$getRenderPosY(), -renderManager.tree$getRenderPosZ());
                         this.renderObsidianBox(mergedBox);
                     } else if (headObsidian) {
                         this.renderObsidianBlock(headNeighbor);
@@ -112,7 +112,7 @@ public class BedESP extends Module {
                     Math.max((double) headPos.getX() + 1.0, (double) footPos.getX() + 1.0),
                     (double) headPos.getY() + this.getBoxHeight(),
                     Math.max((double) headPos.getZ() + 1.0, (double) footPos.getZ() + 1.0)
-            ).offset(-renderManager.getRenderPosX(), -renderManager.getRenderPosY(), -renderManager.getRenderPosZ());
+            ).offset(-renderManager.tree$getRenderPosX(), -renderManager.tree$getRenderPosY(), -renderManager.tree$getRenderPosZ());
             Color bedColor = this.getColor();
             if (this.outline.getValue()) {
                 RenderUtil.drawBoundingBox(bedBox, bedColor.getRed(), bedColor.getGreen(), bedColor.getBlue(), 255, 1.5f);

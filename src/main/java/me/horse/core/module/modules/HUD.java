@@ -142,7 +142,7 @@ public class HUD extends Module {
     @EventTarget
     public void onRender2D(Render2DEvent event) {
         if (this.chatOutline.getValue() && mc.currentScreen instanceof GuiChat) {
-            String inputText = ((IAccessorGuiChat) mc.currentScreen).getInputField().getText().trim();
+            String inputText = ((IAccessorGuiChat) mc.currentScreen).tree$getInputField().getText().trim();
             if (false) {
                 RenderUtil.enableRenderState();
                 RenderUtil.drawBorderedRect(

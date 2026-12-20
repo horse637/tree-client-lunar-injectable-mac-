@@ -42,7 +42,7 @@ public class ChestESP extends Module {
                 .filter(tileEntity -> tileEntity instanceof TileEntityChest || tileEntity instanceof TileEntityEnderChest)
                 .collect(Collectors.toList());
         IAccessorRenderManager renderManager = (IAccessorRenderManager) mc.getRenderManager();
-        float partialTicks = ((IAccessorMinecraft) mc).getTimer().renderPartialTicks;
+        float partialTicks = ((IAccessorMinecraft) mc).tree$getTimer().renderPartialTicks;
         for (TileEntity tileEntity : chests) {
             AxisAlignedBB boundingBox = new AxisAlignedBB(
                     (double) tileEntity.getPos().getX() + 0.0625,
@@ -52,9 +52,9 @@ public class ChestESP extends Module {
                     (double) tileEntity.getPos().getY() + 0.875,
                     (double) tileEntity.getPos().getZ() + 0.9375
             ).offset(
-                    -renderManager.getRenderPosX(),
-                    -renderManager.getRenderPosY(),
-                    -renderManager.getRenderPosZ()
+                    -renderManager.tree$getRenderPosX(),
+                    -renderManager.tree$getRenderPosY(),
+                    -renderManager.tree$getRenderPosZ()
             );
             Color boxColor = new Color(this.color.getValue());
             int alpha = (int) ((float) this.opacity.getValue() / 100.0f * 255.0f);

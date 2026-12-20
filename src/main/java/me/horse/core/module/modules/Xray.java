@@ -238,7 +238,7 @@ public class Xray extends Module {
         if (!this.isEnabled()) {
             return;
         }
-        float partialTicks = ((IAccessorMinecraft) mc).getTimer().renderPartialTicks;
+        float partialTicks = ((IAccessorMinecraft) mc).tree$getTimer().renderPartialTicks;
         Vec3 eyeVector;
         if (mc.gameSettings.thirdPersonView == 0) {
             Entity viewEntity = mc.getRenderViewEntity();

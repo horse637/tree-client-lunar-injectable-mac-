@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 import java.util.Map;
 
 @Mixin(RenderGlobal.class)
-public interface AccessorRenderGlobal {
-    @Accessor
-    Map<Integer, DestroyBlockProgress> getDamagedBlocks();
+public interface IAccessorRenderGlobal {
+    @Accessor("damagedBlocks")
+    Map<Integer, DestroyBlockProgress> tree$getDamagedBlocks();
 }

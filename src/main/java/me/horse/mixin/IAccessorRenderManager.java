@@ -6,12 +6,12 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(RenderManager.class)
 public interface IAccessorRenderManager {
-    @Accessor
-    double getRenderPosX();
+    @Accessor("renderPosX")
+    double tree$getRenderPosX();
 
-    @Accessor
-    double getRenderPosY();
+    @Accessor("renderPosY")
+    double tree$getRenderPosY();
 
-    @Accessor
-    double getRenderPosZ();
+    @Accessor("renderPosZ")
+    double tree$getRenderPosZ();
 }

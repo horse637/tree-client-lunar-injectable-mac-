@@ -7,5 +7,5 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(C14PacketTabComplete.class)
 public interface IAccessorC14PacketTabComplete {
     @Accessor("message")
-    void setMessage(String message);
+    void tree$setMessage(String message);
 }

@@ -4,30 +4,34 @@ import net.minecraft.client.multiplayer.PlayerControllerMP;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
+import net.minecraft.util.BlockPos;
 
 @Mixin(PlayerControllerMP.class)
 public interface IAccessorPlayerControllerMP {
-    @Accessor
-    float getCurBlockDamageMP();
+    @Accessor("curBlockDamageMP")
+    float tree$getCurBlockDamageMP();
 
-    @Accessor
-    void setCurBlockDamageMP(float damage);
+    @Accessor("curBlockDamageMP")
+    void tree$setCurBlockDamageMP(float damage);
 
-    @Accessor
-    int getBlockHitDelay();
+    @Accessor("blockHitDelay")
+    int tree$getBlockHitDelay();
 
-    @Accessor
-    void setBlockHitDelay(int delay);
+    @Accessor("blockHitDelay")
+    void tree$setBlockHitDelay(int delay);
 
-    @Accessor
-    boolean getIsHittingBlock();
+    @Accessor("isHittingBlock")
+    boolean tree$getIsHittingBlock();
 
-    @Accessor
-    int getCurrentPlayerItem();
+    @Accessor("currentPlayerItem")
+    int tree$getCurrentPlayerItem();
 
-    @Accessor
-    void setCurrentPlayerItem(int slot);
+    @Accessor("currentPlayerItem")
+    void tree$setCurrentPlayerItem(int slot);
 
-    @Invoker
-    void callSyncCurrentPlayItem();
+    @Invoker("syncCurrentPlayItem")
+    void tree$callSyncCurrentPlayItem();
+
+    @Accessor("currentBlock")
+    BlockPos tree$getCurrentBlock();
 }

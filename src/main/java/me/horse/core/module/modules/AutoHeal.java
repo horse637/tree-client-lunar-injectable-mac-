@@ -74,7 +74,7 @@ public class AutoHeal extends Module {
             if (healSlot != -1) {
                 this.prevSlot = mc.thePlayer.inventory.currentItem;
                 mc.thePlayer.inventory.currentItem = healSlot;
-                ((IAccessorPlayerControllerMP) mc.playerController).callSyncCurrentPlayItem();
+                ((IAccessorPlayerControllerMP) mc.playerController).tree$callSyncCurrentPlayItem();
                 PacketUtil.sendPacket(new C08PacketPlayerBlockPlacement(mc.thePlayer.getHeldItem()));
                 this.timer.reset();
             }

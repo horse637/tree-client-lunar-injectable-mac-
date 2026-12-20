@@ -102,7 +102,7 @@ public class Tracers extends Module {
             return;
         }
         RenderUtil.enableRenderState();
-        float partialTicks = ((IAccessorMinecraft) mc).getTimer().renderPartialTicks;
+        float partialTicks = ((IAccessorMinecraft) mc).tree$getTimer().renderPartialTicks;
         Vec3 eyeVector;
         if (mc.gameSettings.thirdPersonView == 0) {
             Entity viewEntity = mc.getRenderViewEntity();

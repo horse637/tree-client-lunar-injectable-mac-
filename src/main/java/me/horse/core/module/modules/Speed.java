@@ -29,7 +29,7 @@ public class Speed extends Module {
             && !mc.thePlayer.isSneaking()
             && !mc.thePlayer.isInWater()
             && !mc.thePlayer.isInLava()
-            && !((IAccessorEntity) mc.thePlayer).getIsInWeb();
+            && !((IAccessorEntity) mc.thePlayer).tree$getIsInWeb();
     }
 
     @EventTarget(priority = -50)

@@ -57,13 +57,13 @@ public class NoFall extends Module {
                 case 0: {
                     if (this.slowFalling) {
                         this.slowFalling = false;
-                        ((IAccessorMinecraft) mc).getTimer().timerSpeed = 1.0F;
+                        ((IAccessorMinecraft) mc).tree$getTimer().timerSpeed = 1.0F;
                     } else if (!packet.isOnGround()) {
                         AxisAlignedBB checkBox = mc.thePlayer.getEntityBoundingBox().expand(2.0, 0.0, 2.0);
                         if (PlayerUtil.canFall(this.distance.getValue()) && !PlayerUtil.isOverVoid(checkBox) && this.isDelayElapsed()) {
                             this.delayTimer.reset();
                             this.slowFalling = true;
-                            ((IAccessorMinecraft) mc).getTimer().timerSpeed = 0.5F;
+                            ((IAccessorMinecraft) mc).tree$getTimer().timerSpeed = 0.5F;
                         }
                     }
                     break;
@@ -90,7 +90,7 @@ public class NoFall extends Module {
                     } else if (packet.isOnGround()) {
                         for (Packet<?> blinkedPacket : Core.blinkManager.blinkedPackets) {
                             if (blinkedPacket instanceof C03PacketPlayer) {
-                                ((IAccessorC03PacketPlayer) blinkedPacket).setOnGround(true);
+                                ((IAccessorC03PacketPlayer) blinkedPacket).tree$setOnGround(true);
                             }
                         }
                         Core.blinkManager.setBlinkState(false, BlinkModules.NO_FALL);
@@ -100,7 +100,7 @@ public class NoFall extends Module {
                     break;
                 }
                 case 2: {
-                    ((IAccessorC03PacketPlayer) packet).setOnGround(false);
+                    ((IAccessorC03PacketPlayer) packet).tree$setOnGround(false);
                     break;
                 }
                 case 3: {
@@ -108,7 +108,7 @@ public class NoFall extends Module {
                         AxisAlignedBB checkBox = mc.thePlayer.getEntityBoundingBox().expand(2.0, 0.0, 2.0);
                         if (PlayerUtil.canFall(this.distance.getValue()) && !PlayerUtil.isOverVoid(checkBox) && this.isDelayElapsed()) {
                             this.delayTimer.reset();
-                            ((IAccessorC03PacketPlayer) packet).setOnGround(true);
+                            ((IAccessorC03PacketPlayer) packet).tree$setOnGround(true);
                             mc.thePlayer.fallDistance = 0.0F;
                         }
                     }
@@ -144,7 +144,7 @@ public class NoFall extends Module {
         Core.blinkManager.setBlinkState(false, BlinkModules.NO_FALL);
         if (this.slowFalling) {
             this.slowFalling = false;
-            ((IAccessorMinecraft) mc).getTimer().timerSpeed = 1.0F;
+            ((IAccessorMinecraft) mc).tree$getTimer().timerSpeed = 1.0F;
         }
     }
 

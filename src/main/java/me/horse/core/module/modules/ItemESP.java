@@ -168,9 +168,9 @@ public class ItemESP extends Module {
         for (Map.Entry<TrackedBed, Integer> entry : sortedEntries) {
             TrackedBed itemPos = entry.getKey();
             Color itemColor = this.getItemColor(itemPos.itemKey);
-            double renderX = itemPos.x - renderManager.getRenderPosX();
-            double renderY = itemPos.y - renderManager.getRenderPosY();
-            double renderZ = itemPos.z - renderManager.getRenderPosZ();
+            double renderX = itemPos.x - renderManager.tree$getRenderPosX();
+            double renderY = itemPos.y - renderManager.tree$getRenderPosY();
+            double renderZ = itemPos.z - renderManager.tree$getRenderPosZ();
             double distance = mc.getRenderViewEntity().getDistance(itemPos.x, itemPos.y, itemPos.z);
             double boxSize = 0.5 + 0.375 * ((Math.max(6.0, this.autoScale.getValue() ? distance : 6.0) - 6.0) / 28.0);
             AxisAlignedBB boundingBox = new AxisAlignedBB(

@@ -171,7 +171,7 @@ public class RenderUtil {
         GlStateManager.color(red, green, blue, alpha);
         boolean viewBobbing = mc.gameSettings.viewBobbing;
         mc.gameSettings.viewBobbing = false;
-        ((IAccessorEntityRenderer) mc.entityRenderer).callSetupCameraTransform(((IAccessorMinecraft) mc).getTimer().renderPartialTicks, 2);
+        ((IAccessorEntityRenderer) mc.entityRenderer).tree$callSetupCameraTransform(((IAccessorMinecraft) mc).tree$getTimer().renderPartialTicks, 2);
         mc.gameSettings.viewBobbing = viewBobbing;
         GL11.glLineWidth(lineWidth);
         GL11.glEnable(2848);
@@ -179,7 +179,7 @@ public class RenderUtil {
         GL11.glBegin(1);
         GL11.glVertex3d(start.xCoord, start.yCoord, start.zCoord);
         IAccessorRenderManager renderManager = (IAccessorRenderManager) mc.getRenderManager();
-        GL11.glVertex3d(endX - renderManager.getRenderPosX(), endY - renderManager.getRenderPosY(), endZ - renderManager.getRenderPosZ());
+        GL11.glVertex3d(endX - renderManager.tree$getRenderPosX(), endY - renderManager.tree$getRenderPosY(), endZ - renderManager.tree$getRenderPosZ());
         GL11.glEnd();
         GL11.glDisable(2848);
         GL11.glLineWidth(2.0f);
@@ -252,11 +252,11 @@ public class RenderUtil {
     }
 
     public static void drawEntityCircle(Entity entity, double radius, int segments, float lineWidth, int color) {
-        float partialTicks = ((IAccessorMinecraft) mc).getTimer().renderPartialTicks;
+        float partialTicks = ((IAccessorMinecraft) mc).tree$getTimer().renderPartialTicks;
         IAccessorRenderManager renderManager = (IAccessorRenderManager) mc.getRenderManager();
-        double x = MathUtil.lerp(entity.lastTickPosX, entity.posX, partialTicks) - renderManager.getRenderPosX();
-        double y = MathUtil.lerp(entity.lastTickPosY, entity.posY, partialTicks) - renderManager.getRenderPosY();
-        double z = MathUtil.lerp(entity.lastTickPosZ, entity.posZ, partialTicks) - renderManager.getRenderPosZ();
+        double x = MathUtil.lerp(entity.lastTickPosX, entity.posX, partialTicks) - renderManager.tree$getRenderPosX();
+        double y = MathUtil.lerp(entity.lastTickPosY, entity.posY, partialTicks) - renderManager.tree$getRenderPosY();
+        double z = MathUtil.lerp(entity.lastTickPosZ, entity.posZ, partialTicks) - renderManager.tree$getRenderPosZ();
         drawCircle(x, y, z, radius, segments, lineWidth, color);
     }
 
@@ -326,7 +326,7 @@ public class RenderUtil {
     }
 
     public static void drawEntityBox(Entity entity, int red, int green, int blue, int alpha, double expand) {
-        float partialTicks = ((IAccessorMinecraft) mc).getTimer().renderPartialTicks;
+        float partialTicks = ((IAccessorMinecraft) mc).tree$getTimer().renderPartialTicks;
         IAccessorRenderManager renderManager = (IAccessorRenderManager) mc.getRenderManager();
         double x = MathUtil.lerp(entity.lastTickPosX, entity.posX, partialTicks);
         double y = MathUtil.lerp(entity.lastTickPosY, entity.posY, partialTicks);
@@ -334,12 +334,12 @@ public class RenderUtil {
         AxisAlignedBB box = entity.getEntityBoundingBox()
             .expand(expand, expand, expand)
             .offset(x - entity.posX, y - entity.posY, z - entity.posZ)
-            .offset(-renderManager.getRenderPosX(), -renderManager.getRenderPosY(), -renderManager.getRenderPosZ());
+            .offset(-renderManager.tree$getRenderPosX(), -renderManager.tree$getRenderPosY(), -renderManager.tree$getRenderPosZ());
         drawFilledBox(box, red, green, blue, alpha);
     }
 
     public static void drawEntityBoundingBox(Entity entity, int red, int green, int blue, int alpha, float lineWidth, double expand) {
-        float partialTicks = ((IAccessorMinecraft) mc).getTimer().renderPartialTicks;
+        float partialTicks = ((IAccessorMinecraft) mc).tree$getTimer().renderPartialTicks;
         IAccessorRenderManager renderManager = (IAccessorRenderManager) mc.getRenderManager();
         double x = MathUtil.lerp(entity.lastTickPosX, entity.posX, partialTicks);
         double y = MathUtil.lerp(entity.lastTickPosY, entity.posY, partialTicks);
@@ -347,7 +347,7 @@ public class RenderUtil {
         AxisAlignedBB box = entity.getEntityBoundingBox()
             .expand(expand, expand, expand)
             .offset(x - entity.posX, y - entity.posY, z - entity.posZ)
-            .offset(-renderManager.getRenderPosX(), -renderManager.getRenderPosY(), -renderManager.getRenderPosZ());
+            .offset(-renderManager.tree$getRenderPosX(), -renderManager.tree$getRenderPosY(), -renderManager.tree$getRenderPosZ());
         drawBoundingBox(box, red, green, blue, alpha, lineWidth);
     }
 
@@ -356,7 +356,7 @@ public class RenderUtil {
         AxisAlignedBB box = new AxisAlignedBB(
             pos.getX(), pos.getY(), pos.getZ(),
             (double) pos.getX() + 1.0, (double) pos.getY() + height, (double) pos.getZ() + 1.0
-        ).offset(-renderManager.getRenderPosX(), -renderManager.getRenderPosY(), -renderManager.getRenderPosZ());
+        ).offset(-renderManager.tree$getRenderPosX(), -renderManager.tree$getRenderPosY(), -renderManager.tree$getRenderPosZ());
         drawFilledBox(box, red, green, blue, alpha);
     }
 
@@ -365,12 +365,12 @@ public class RenderUtil {
         AxisAlignedBB box = new AxisAlignedBB(
             pos.getX(), pos.getY(), pos.getZ(),
             (double) pos.getX() + 1.0, (double) pos.getY() + height, (double) pos.getZ() + 1.0
-        ).offset(-renderManager.getRenderPosX(), -renderManager.getRenderPosY(), -renderManager.getRenderPosZ());
+        ).offset(-renderManager.tree$getRenderPosX(), -renderManager.tree$getRenderPosY(), -renderManager.tree$getRenderPosZ());
         drawBoundingBox(box, red, green, blue, alpha, lineWidth);
     }
 
     public static Vector4f projectToScreen(Entity entity, double expand) {
-        float partialTicks = ((IAccessorMinecraft) mc).getTimer().renderPartialTicks;
+        float partialTicks = ((IAccessorMinecraft) mc).tree$getTimer().renderPartialTicks;
         IAccessorRenderManager renderManager = (IAccessorRenderManager) mc.getRenderManager();
         ScaledResolution resolution = new ScaledResolution(mc);
         float scaleFactor = resolution.getScaleFactor();
@@ -380,7 +380,7 @@ public class RenderUtil {
         AxisAlignedBB box = entity.getEntityBoundingBox()
             .expand(expand, expand, expand)
             .offset(x - entity.posX, y - entity.posY, z - entity.posZ)
-            .offset(-renderManager.getRenderPosX(), -renderManager.getRenderPosY(), -renderManager.getRenderPosZ());
+            .offset(-renderManager.tree$getRenderPosX(), -renderManager.tree$getRenderPosY(), -renderManager.tree$getRenderPosZ());
         float minX = (float) box.minX;
         float minY = (float) box.minY;
         float minZ = (float) box.minZ;
@@ -428,7 +428,7 @@ public class RenderUtil {
         if (viewEntity == null || viewEntity.getDistanceToEntity(entity) > 512.0f) {
             return false;
         }
-        float partialTicks = ((IAccessorMinecraft) mc).getTimer().renderPartialTicks;
+        float partialTicks = ((IAccessorMinecraft) mc).tree$getTimer().renderPartialTicks;
         double x = MathUtil.lerp(entity.lastTickPosX, entity.posX, partialTicks);
         double y = MathUtil.lerp(entity.lastTickPosY, entity.posY, partialTicks);
         double z = MathUtil.lerp(entity.lastTickPosZ, entity.posZ, partialTicks);

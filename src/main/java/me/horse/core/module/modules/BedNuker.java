@@ -136,10 +136,10 @@ public class BedNuker extends Module {
     }
 
     private void syncHeldItem() {
-        if (((IAccessorPlayerControllerMP) mc.playerController).getCurrentPlayerItem() != mc.thePlayer.inventory.currentItem) {
+        if (((IAccessorPlayerControllerMP) mc.playerController).tree$getCurrentPlayerItem() != mc.thePlayer.inventory.currentItem) {
             mc.thePlayer.stopUsingItem();
         }
-        ((IAccessorPlayerControllerMP) mc.playerController).callSyncCurrentPlayItem();
+        ((IAccessorPlayerControllerMP) mc.playerController).tree$callSyncCurrentPlayItem();
     }
 
     private boolean hasProperTool(Block block) {

@@ -135,7 +135,7 @@ public class ESP extends Module {
                 this.framebuffer.framebufferClear();
             }
             this.framebuffer.bindFramebuffer(false);
-            ((IAccessorEntityRenderer) mc.entityRenderer).callSetupCameraTransform(event.getPartialTicks(), 0);
+            ((IAccessorEntityRenderer) mc.entityRenderer).tree$callSetupCameraTransform(event.getPartialTicks(), 0);
             boolean entityShadows = mc.gameSettings.entityShadows;
             mc.gameSettings.entityShadows = false;
             this.renderTags = false;
@@ -163,7 +163,7 @@ public class ESP extends Module {
         }
         if (espMode == 1 || healthBarMode == 1) {
             Map<EntityPlayer, Vector4f> screenBoundsMap = new HashMap<>();
-            ((IAccessorEntityRenderer) mc.entityRenderer).callSetupCameraTransform(event.getPartialTicks(), 0);
+            ((IAccessorEntityRenderer) mc.entityRenderer).tree$callSetupCameraTransform(event.getPartialTicks(), 0);
             for (EntityPlayer player : playersToRender) {
                 screenBoundsMap.put(player, RenderUtil.projectToScreen(player, 0.1f));
             }
@@ -231,9 +231,9 @@ public class ESP extends Module {
                 RenderUtil.drawEntityBoundingBox(player, boxColor.getRed(), boxColor.getGreen(), boxColor.getBlue(), boxColor.getAlpha(), 1.5f, 0.1f);
             }
             if (healthBarMode == 2) {
-                double renderX = MathUtil.lerp(player.lastTickPosX, player.posX, event.getPartialTicks()) - renderManager.getRenderPosX();
-                double renderY = MathUtil.lerp(player.lastTickPosY, player.posY, event.getPartialTicks()) - renderManager.getRenderPosY() - (double) 0.1f;
-                double renderZ = MathUtil.lerp(player.lastTickPosZ, player.posZ, event.getPartialTicks()) - renderManager.getRenderPosZ();
+                double renderX = MathUtil.lerp(player.lastTickPosX, player.posX, event.getPartialTicks()) - renderManager.tree$getRenderPosX();
+                double renderY = MathUtil.lerp(player.lastTickPosY, player.posY, event.getPartialTicks()) - renderManager.tree$getRenderPosY() - (double) 0.1f;
+                double renderZ = MathUtil.lerp(player.lastTickPosZ, player.posZ, event.getPartialTicks()) - renderManager.tree$getRenderPosZ();
                 GlStateManager.pushMatrix();
                 GlStateManager.translate(renderX, renderY, renderZ);
                 GlStateManager.rotate(mc.getRenderManager().playerViewY * -1.0f, 0.0f, 1.0f, 0.0f);

@@ -7,15 +7,15 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(EntityPlayer.class)
 public interface IAccessorEntityPlayer {
-    @Accessor
-    ItemStack getItemInUse();
+    @Accessor("itemInUse")
+    ItemStack tree$getItemInUse();
 
-    @Accessor
-    void setItemInUse(ItemStack stack);
+    @Accessor("itemInUse")
+    void tree$setItemInUse(ItemStack stack);
 
-    @Accessor
-    int getItemInUseCount();
+    @Accessor("itemInUseCount")
+    int tree$getItemInUseCount();
 
-    @Accessor
-    void setItemInUseCount(int count);
+    @Accessor("itemInUseCount")
+    void tree$setItemInUseCount(int count);
 }

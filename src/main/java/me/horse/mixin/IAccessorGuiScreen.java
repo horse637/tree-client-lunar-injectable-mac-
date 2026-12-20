@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 import java.io.IOException;
 
 @Mixin(GuiScreen.class)
-public interface AccessorGuiScreen {
-    @Invoker
-    void callMouseClicked(int mouseX, int mouseY, int button) throws IOException;
+public interface IAccessorGuiScreen {
+    @Invoker("mouseClicked")
+    void tree$callMouseClicked(int mouseX, int mouseY, int button) throws IOException;
 }

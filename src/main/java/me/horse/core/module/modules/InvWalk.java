@@ -149,7 +149,7 @@ public class InvWalk extends Module {
             }
         } else if (event.getPacket() instanceof C0DPacketCloseWindow) {
             C0DPacketCloseWindow closePacket = (C0DPacketCloseWindow) event.getPacket();
-            if (this.pendingOpenPacket != null && ((IAccessorC0DPacketCloseWindow) closePacket).getWindowId() == 0) {
+            if (this.pendingOpenPacket != null && ((IAccessorC0DPacketCloseWindow) closePacket).tree$getWindowId() == 0) {
                 this.pendingOpenPacket = null;
                 event.setCancelled(true);
             }
