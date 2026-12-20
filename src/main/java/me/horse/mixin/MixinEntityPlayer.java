@@ -2,12 +2,15 @@ package me.horse.mixin;
 
 import me.horse.core.Core;
 import me.horse.core.module.modules.KeepSprint;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(EntityPlayer.class)
 public abstract class MixinEntityPlayer extends MixinEntityLivingBase {
@@ -23,18 +26,24 @@ public abstract class MixinEntityPlayer extends MixinEntityLivingBase {
         return slowdown;
     }
 
-    @Redirect(
-        method = "attackTargetEntityWithCurrentItem",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/player/EntityPlayer;setSprinting(Z)V")
-    )
-    private void redirectAttackStopSprinting(EntityPlayer player, boolean sprinting) {
-        if (Core.moduleManager == null) {
+    @Unique
+    private boolean tree$wasSprinting;
+
+    @Inject(method = "attackTargetEntityWithCurrentItem", at = @At("HEAD"))
+    private void tree$preAttack(Entity target, CallbackInfo ci) {
+        this.tree$wasSprinting = ((EntityPlayer) (Object) this).isSprinting();
+    }
+
+    // other mods redirect the same setSprinting call, so put sprint back afterwards instead
+    @Inject(method = "attackTargetEntityWithCurrentItem", at = @At("RETURN"))
+    private void tree$postAttack(Entity target, CallbackInfo ci) {
+        if (!this.tree$wasSprinting || Core.moduleManager == null) {
             return;
         }
         KeepSprint keepSprint = (KeepSprint) Core.moduleManager.modules.get(KeepSprint.class);
-        if (keepSprint.isEnabled() && keepSprint.shouldKeepSprint()) {
-            return;
+        EntityPlayer self = (EntityPlayer) (Object) this;
+        if (keepSprint.isEnabled() && keepSprint.shouldKeepSprint() && !self.isSprinting()) {
+            self.setSprinting(true);
         }
-        player.setSprinting(sprinting);
     }
 }

@@ -24,6 +24,8 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
 import net.minecraft.util.Vec3;
+import org.objectweb.asm.Opcodes;
+import me.horse.hook.Debuffs;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -80,7 +82,7 @@ public abstract class MixinEntityRenderer {
         Hooks.overlay("EntityRenderer", partialTicks);
     }
 
-    @Inject(method = "renderWorldPass", at = @At(value = "INVOKE_STRING", target = "Lnet/minecraft/profiler/Profiler;endStartSection(Ljava/lang/String;)V", args = "ldc=hand"))
+    @Inject(method = "renderWorldPass", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/EntityRenderer;renderHand:Z", opcode = Opcodes.GETFIELD))
     private void onRenderWorldLast(int pass, float partialTicks, long finishTimeNano, CallbackInfo ci) {
         Hooks.render3D(partialTicks);
     }
@@ -195,31 +197,7 @@ public abstract class MixinEntityRenderer {
         return viewClip.isEnabled() ? (double) this.thirdPersonDistance : from.distanceTo(to);
     }
 
-    @Redirect(
-        method = "setupFog",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/block/Block;getMaterial()Lnet/minecraft/block/material/Material;")
-    )
-    private Material redirectFogMaterial(Block block) {
-        if (Core.moduleManager == null) {
-            return block.getMaterial();
-        }
-        ViewClip viewClip = (ViewClip) Core.moduleManager.modules.get(ViewClip.class);
-        return viewClip.isEnabled() ? Material.air : block.getMaterial();
-    }
 
-    @Redirect(
-        method = "updateFogColor",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/EntityLivingBase;isPotionActive(Lnet/minecraft/potion/Potion;)Z")
-    )
-    private boolean redirectFogColorBlindness(EntityLivingBase entity, Potion potion) {
-        if (potion == Potion.blindness && Core.moduleManager != null) {
-            AntiDebuff antiDebuff = (AntiDebuff) Core.moduleManager.modules.get(AntiDebuff.class);
-            if (antiDebuff.isEnabled() && antiDebuff.blindness.getValue()) {
-                return false;
-            }
-        }
-        return ((IAccessorEntityLivingBase) entity).tree$getActivePotionsMap().containsKey(potion.id);
-    }
 
     @Redirect(
         method = "setupFog",
@@ -235,19 +213,6 @@ public abstract class MixinEntityRenderer {
         return ((IAccessorEntityLivingBase) entity).tree$getActivePotionsMap().containsKey(potion.id);
     }
 
-    @Redirect(
-        method = "setupCameraTransform",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/entity/EntityPlayerSP;isPotionActive(Lnet/minecraft/potion/Potion;)Z")
-    )
-    private boolean redirectCameraTransformNausea(EntityPlayerSP player, Potion potion) {
-        if (potion == Potion.confusion && Core.moduleManager != null) {
-            AntiDebuff antiDebuff = (AntiDebuff) Core.moduleManager.modules.get(AntiDebuff.class);
-            if (antiDebuff.isEnabled() && antiDebuff.nausea.getValue()) {
-                return false;
-            }
-        }
-        return ((IAccessorEntityLivingBase) player).tree$getActivePotionsMap().containsKey(potion.id);
-    }
 
     @Unique
     private ReachEvent tree$reach;
@@ -260,5 +225,25 @@ public abstract class MixinEntityRenderer {
     @Redirect(method = "getMouseOver", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/Entity;getCollisionBorderSize()F"))
     private float tree$border(Entity entity) {
         return entity.getCollisionBorderSize() + (tree$reach != null ? (float) tree$reach.expand : 0);
+    }
+
+    @Inject(method = {"updateFogColor", "setupFog"}, at = @At("HEAD"))
+    private void tree$hideBlindness(CallbackInfo ci) {
+        Debuffs.hide(true, false);
+    }
+
+    @Inject(method = {"updateFogColor", "setupFog"}, at = @At("RETURN"))
+    private void tree$showBlindness(CallbackInfo ci) {
+        Debuffs.restore();
+    }
+
+    @Inject(method = "setupCameraTransform", at = @At("HEAD"))
+    private void tree$hideNausea(float partialTicks, int pass, CallbackInfo ci) {
+        Debuffs.hide(false, true);
+    }
+
+    @Inject(method = "setupCameraTransform", at = @At("RETURN"))
+    private void tree$showNausea(float partialTicks, int pass, CallbackInfo ci) {
+        Debuffs.restore();
     }
 }

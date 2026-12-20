@@ -48,7 +48,7 @@ public abstract class MixinEntityLivingBase extends MixinEntity {
         entity.moveFlying(strafe, forward, friction);
     }
 
-    @ModifyVariable(method = "moveEntityWithHeading", name = "f3", at = @At("STORE"))
+    @ModifyVariable(method = "moveEntityWithHeading", index = 7, at = @At("STORE"))
     private float modifyDepthStrider(float depthStrider) {
         if ((EntityLivingBase) (Object) this instanceof EntityPlayerSP
             && depthStrider == (float) EnchantmentHelper.getDepthStriderModifier((EntityLivingBase) (Object) this)) {

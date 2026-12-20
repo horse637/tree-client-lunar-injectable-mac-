@@ -36,7 +36,6 @@ public final class Hooks {
     private static final Set<String> live = new HashSet<>();
     private static long frameId;
     private static long lastFrameAt;
-    private static long overlayFrame = -1;
 
     // logs each hook the first time it fires, so the game log shows what lunar lets through
     public static void live(String hook) {
@@ -77,21 +76,27 @@ public final class Hooks {
         }
     }
 
-    // the hud can come from a few places depending on what lunar patched, draw it once per frame
+    // lunar draws the vanilla hud through its own cached pass, so anything drawn there can vanish. just log it
     public static void overlay(String via, float partialTicks) {
         live("overlay/" + via);
-        boolean framesLive = System.currentTimeMillis() - lastFrameAt < 200L;
-        if (framesLive && overlayFrame == frameId) return;
-        overlayFrame = frameId;
-        render2D(partialTicks);
     }
 
+    // draw our hud last, on top of everything lunar did this frame
     public static void frameEnd(float partialTicks) {
         live("frameEnd");
-        if (overlayFrame == frameId || mc.currentScreen != null || mc.gameSettings.hideGUI || mc.thePlayer == null) return;
-        overlayFrame = frameId;
+        if (mc.thePlayer == null || mc.theWorld == null || mc.gameSettings.hideGUI) return;
+        if (mc.currentScreen != null && !(mc.currentScreen instanceof net.minecraft.client.gui.GuiChat)) return;
         mc.entityRenderer.setupOverlayRendering();
+        net.minecraft.client.renderer.GlStateManager.disableLighting();
+        net.minecraft.client.renderer.GlStateManager.disableDepth();
+        net.minecraft.client.renderer.GlStateManager.enableTexture2D();
+        net.minecraft.client.renderer.GlStateManager.enableBlend();
+        net.minecraft.client.renderer.GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+        net.minecraft.client.renderer.GlStateManager.enableAlpha();
+        net.minecraft.client.renderer.GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         render2D(partialTicks);
+        net.minecraft.client.renderer.GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        net.minecraft.client.renderer.GlStateManager.enableDepth();
     }
 
     private static void render2D(float partialTicks) {

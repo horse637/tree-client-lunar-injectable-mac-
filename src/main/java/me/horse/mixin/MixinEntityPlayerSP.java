@@ -157,18 +157,14 @@ public abstract class MixinEntityPlayerSP extends MixinEntityPlayer {
         return player.isUsingItem();
     }
 
-    @Redirect(
-        method = "onLivingUpdate",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/entity/EntityPlayerSP;isPotionActive(Lnet/minecraft/potion/Potion;)Z")
-    )
-    private boolean redirectNauseaCheck(EntityPlayerSP player, Potion potion) {
-        if (potion == Potion.confusion && Core.moduleManager != null) {
-            AntiDebuff antiDebuff = (AntiDebuff) Core.moduleManager.modules.get(AntiDebuff.class);
-            if (antiDebuff.isEnabled() && antiDebuff.nausea.getValue()) {
-                return false;
-            }
-        }
-        return ((IAccessorEntityLivingBase) player).tree$getActivePotionsMap().containsKey(potion.id);
+    @Inject(method = "onLivingUpdate", at = @At("HEAD"))
+    private void tree$hideNausea(CallbackInfo ci) {
+        me.horse.hook.Debuffs.hide(false, true);
+    }
+
+    @Inject(method = "onLivingUpdate", at = @At("RETURN"))
+    private void tree$showNausea(CallbackInfo ci) {
+        me.horse.hook.Debuffs.restore();
     }
 
     @Shadow
