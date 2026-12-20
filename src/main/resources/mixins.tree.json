@@ -34,6 +34,7 @@
     "MixinEntityRenderer",
     "MixinFontRenderer",
     "MixinGuiIngame",
+    "MixinGuiIngameForge",
     "MixinItemRenderer",
     "MixinItemStack",
     "MixinKeyBinding",

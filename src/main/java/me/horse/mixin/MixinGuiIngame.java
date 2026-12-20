@@ -8,11 +8,19 @@ import net.minecraft.client.gui.GuiIngame;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
+import me.horse.hook.Hooks;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(GuiIngame.class)
 public abstract class MixinGuiIngame {
+    @Inject(method = "renderGameOverlay", at = @At("RETURN"))
+    private void onRenderGameOverlay(float partialTicks, CallbackInfo ci) {
+        Hooks.overlay("GuiIngame", partialTicks);
+    }
+
     @Redirect(
         method = "updateTick",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/player/InventoryPlayer;getCurrentItem()Lnet/minecraft/item/ItemStack;")

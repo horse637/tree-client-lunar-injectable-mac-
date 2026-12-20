@@ -77,7 +77,7 @@ public abstract class MixinEntityRenderer {
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiIngame;renderGameOverlay(F)V", shift = At.Shift.AFTER)
     )
     private void onRenderOverlay(float partialTicks, long nanoTime, CallbackInfo ci) {
-        Hooks.render2D(partialTicks);
+        Hooks.overlay("EntityRenderer", partialTicks);
     }
 
     @Inject(method = "renderWorldPass", at = @At(value = "INVOKE_STRING", target = "Lnet/minecraft/profiler/Profiler;endStartSection(Ljava/lang/String;)V", args = "ldc=hand"))
@@ -87,6 +87,7 @@ public abstract class MixinEntityRenderer {
 
     @Inject(method = "updateCameraAndRender", at = @At("RETURN"))
     private void onPostUpdateCameraAndRender(float partialTicks, long nanoTime, CallbackInfo ci) {
+        Hooks.frameEnd(partialTicks);
         if (this.spoofedSlot != null) {
             this.mc.thePlayer.inventory.currentItem = this.spoofedSlot.value;
             this.spoofedSlot = null;

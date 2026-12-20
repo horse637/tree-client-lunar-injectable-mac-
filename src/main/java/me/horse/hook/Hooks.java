@@ -12,6 +12,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import org.lwjgl.input.Keyboard;
 
+import java.util.HashSet;
+import java.util.Set;
+
 // stand-ins for the forge events, called from the mixins
 public final class Hooks {
     private static final Minecraft mc = Minecraft.getMinecraft();
@@ -20,6 +23,7 @@ public final class Hooks {
     }
 
     public static void tick() {
+        live("tick");
         Tree.start();
         Tree.get().getEventBus().post(new TickEvent());
         pollKeys();
@@ -29,7 +33,20 @@ public final class Hooks {
         if (Tree.ready()) Tree.get().endTick();
     }
 
+    private static final Set<String> live = new HashSet<>();
+    private static long frameId;
+    private static long lastFrameAt;
+    private static long overlayFrame = -1;
+
+    // logs each hook the first time it fires, so the game log shows what lunar lets through
+    private static void live(String hook) {
+        if (live.add(hook)) Tree.LOGGER.info("hook live: {}", hook);
+    }
+
     public static void frame() {
+        live("frame");
+        frameId++;
+        lastFrameAt = System.currentTimeMillis();
         pollKeys();
         if (mc.thePlayer == null || mc.theWorld == null) return;
         if (Core.eventManager != null) {
@@ -59,7 +76,24 @@ public final class Hooks {
         }
     }
 
-    public static void render2D(float partialTicks) {
+    // the hud can come from a few places depending on what lunar patched, draw it once per frame
+    public static void overlay(String via, float partialTicks) {
+        live("overlay/" + via);
+        boolean framesLive = System.currentTimeMillis() - lastFrameAt < 200L;
+        if (framesLive && overlayFrame == frameId) return;
+        overlayFrame = frameId;
+        render2D(partialTicks);
+    }
+
+    public static void frameEnd(float partialTicks) {
+        live("frameEnd");
+        if (overlayFrame == frameId || mc.currentScreen != null || mc.gameSettings.hideGUI || mc.thePlayer == null) return;
+        overlayFrame = frameId;
+        mc.entityRenderer.setupOverlayRendering();
+        render2D(partialTicks);
+    }
+
+    private static void render2D(float partialTicks) {
         if (mc.thePlayer == null || mc.theWorld == null) return;
         if (Core.eventManager != null) {
             Core.eventManager.call(new me.horse.core.event.events.Render2DEvent(partialTicks));
@@ -70,6 +104,7 @@ public final class Hooks {
     }
 
     public static void render3D(float partialTicks) {
+        live("render3D");
         if (Core.eventManager != null) {
             Core.eventManager.call(new me.horse.core.event.events.Render3DEvent(partialTicks));
         }
