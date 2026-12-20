@@ -233,6 +233,7 @@ public final class MinecraftPatch {
 
     public static void sendClickBlockToControllerAt(Minecraft mc, boolean held, MovingObjectPosition hit)
     {
+        if (me.horse.hook.CoreClicks.hitBlock(mc)) return;
         if (!held)
         {
             mc.leftClickCounter = 0;
@@ -307,6 +308,7 @@ public final class MinecraftPatch {
 
     public static void clickMouse(Minecraft mc, boolean actionStage)
     {
+        if (me.horse.hook.CoreClicks.left(mc)) return;
         if (mc.thePlayer != null)
         {
             InputEvent leftInput = new InputEvent(InputAction.LEFT);
@@ -373,6 +375,7 @@ public final class MinecraftPatch {
 
     public static void rightClickMouse(Minecraft mc, boolean actionStage)
     {
+        if (me.horse.hook.CoreClicks.right()) return;
         if (!mc.playerController.getIsHittingBlock() || !actionStage)
         {
             InputEvent rightInput = new InputEvent(InputAction.RIGHT);
