@@ -41,6 +41,7 @@ final class Catalog {
 
         add("Scaffold", PLAYER, "Places blocks under you", Keyboard.KEY_L);
         add("BridgeAssist", PLAYER, "Sneaks for you at block edges while bridging");
+        add("Clutch", PLAYER, "Places a block under you when you fall or get knocked off");
         add("FastPlace", PLAYER, "Places blocks faster");
         add("SpeedMine", PLAYER, "Breaks blocks faster", "FastMine");
         add("Blink", PLAYER, "Holds your packets then sends them at once");

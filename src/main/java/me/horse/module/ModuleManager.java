@@ -44,7 +44,6 @@ public final class ModuleManager {
                 new Displace(),
                 new InstantStop(),
                 new Stasis(),
-                new Clutch(),
                 new AutoBlockin(),
                 new BedDefender(),
                 new Pointers(),

@@ -124,7 +124,7 @@ public class Core {
             new AimAssist(), new AntiDebuff(), new AntiFireball(), new AntiObbyTrap(), new AntiObfuscate(),
             new AntiVoid(), new AutoClicker(), new AutoHeal(), new AutoTool(), new BedESP(),
             new BedNuker(), new BedTracker(), new Blink(), new Chams(), new ChestESP(),
-            new ChestStealer(), new BridgeAssist(), new ESP(), new FastPlace(), new Fly(),
+            new ChestStealer(), new BridgeAssist(), new me.horse.core.module.modules.Clutch(), new ESP(), new FastPlace(), new Fly(),
             new Fullbright(), new GhostHand(), new HitSelect(), new HUD(), new Indicators(),
             new InvManager(), new InvWalk(), new ItemESP(), new Jesus(), new KeepSprint(),
             new KillAura(), new LagRange(), new LightningTracker(), new LongJump(), new MCF(),
