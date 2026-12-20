@@ -46,7 +46,21 @@
     "MixinRendererLivingEntity",
     "MixinVisGraph",
     "MixinWorld",
-    "MixinWorldRenderer"
+    "MixinWorldRenderer",
+    "port.PortBlock",
+    "port.PortEntity",
+    "port.PortEntityLivingBase",
+    "port.PortEntityPlayer",
+    "port.PortEntityPlayerSP",
+    "port.PortEntityRenderer",
+    "port.PortInventoryPlayer",
+    "port.PortKeyBinding",
+    "port.PortMinecraft",
+    "port.PortMovementInput",
+    "port.PortNetHandlerPlayClient",
+    "port.PortNetworkManager",
+    "port.PortPlayerController",
+    "port.PortWorld"
   ],
   "mixinPriority": 1009,
   "injectors": {

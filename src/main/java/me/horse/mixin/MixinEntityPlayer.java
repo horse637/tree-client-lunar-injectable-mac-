@@ -16,6 +16,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MixinEntityPlayer extends MixinEntityLivingBase {
     @ModifyConstant(method = "attackTargetEntityWithCurrentItem", constant = @Constant(doubleValue = 0.6))
     private double modifyAttackSlowdown(double slowdown) {
+        if (!Double.isNaN(this.tree$portSlowdown)) {
+            slowdown = this.tree$portSlowdown;
+        }
         if (Core.moduleManager == null) {
             return slowdown;
         }
@@ -28,10 +31,14 @@ public abstract class MixinEntityPlayer extends MixinEntityLivingBase {
 
     @Unique
     private boolean tree$wasSprinting;
+    @Unique
+    private double tree$portSlowdown = Double.NaN;
 
     @Inject(method = "attackTargetEntityWithCurrentItem", at = @At("HEAD"))
     private void tree$preAttack(Entity target, CallbackInfo ci) {
         this.tree$wasSprinting = ((EntityPlayer) (Object) this).isSprinting();
+        this.tree$portSlowdown = me.horse.port.mc.PlayerPatch.on() && me.horse.port.mc.Mc.isUser((EntityPlayer) (Object) this)
+                ? me.horse.port.mc.PlayerPatch.attackSlowdown() : Double.NaN;
     }
 
     // other mods redirect the same setSprinting call, so put sprint back afterwards instead

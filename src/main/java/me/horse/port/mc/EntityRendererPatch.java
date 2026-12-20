@@ -10,6 +10,9 @@ public final class EntityRendererPatch {
     private EntityRendererPatch() {
     }
 
+    // set once the engine turned the player this frame, vanilla's own turn is skipped
+    public static boolean turned;
+
     public static void updateMouseInput(EntityRenderer er, float partialTicks)
     {
         Minecraft mc = Minecraft.getMinecraft();

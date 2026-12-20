@@ -41,6 +41,7 @@ public final class Tree {
         configManager = new ConfigManager(new File(Minecraft.getMinecraft().mcDataDir, MOD_ID), moduleManager);
 
         moduleManager.init();
+        startEngine();
         configManager.load(ConfigManager.DEFAULT_PROFILE);
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
@@ -48,6 +49,16 @@ public final class Tree {
             me.horse.hook.Dump.run();
         }, "Tree-ConfigSave"));
         LOGGER.info("{} {} loaded with {} modules", NAME, VERSION, moduleManager.getModules().size());
+    }
+
+    private void startEngine() {
+        try {
+            new me.horse.port.Engine();
+        } catch (Throwable t) {
+            // engine hooks stay off if it can't start, the rest of the client still works
+            me.horse.port.Engine.INSTANCE = null;
+            LOGGER.error("engine failed to start", t);
+        }
     }
 
     public static Tree get() {

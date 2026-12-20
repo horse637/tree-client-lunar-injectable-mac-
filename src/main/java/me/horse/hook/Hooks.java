@@ -107,6 +107,11 @@ public final class Hooks {
         if (Tree.ready()) {
             Tree.get().getEventBus().post(new Render2DEvent(new ScaledResolution(mc), partialTicks));
         }
+        if (me.horse.port.Engine.INSTANCE != null) {
+            me.horse.port.event.Render2DEvent event = me.horse.port.event.EventBus.post(
+                    new me.horse.port.event.Render2DEvent(new ScaledResolution(mc), partialTicks));
+            event.runPostTasks();
+        }
     }
 
     public static void render3D(float partialTicks) {
@@ -116,6 +121,9 @@ public final class Hooks {
         }
         if (Tree.ready()) {
             Tree.get().getEventBus().post(new Render3DEvent(partialTicks));
+        }
+        if (me.horse.port.Engine.INSTANCE != null) {
+            me.horse.port.event.EventBus.post(new me.horse.port.event.Render3DEvent(partialTicks));
         }
     }
 

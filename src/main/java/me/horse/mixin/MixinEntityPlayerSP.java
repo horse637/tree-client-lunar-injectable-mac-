@@ -146,6 +146,14 @@ public abstract class MixinEntityPlayerSP extends MixinEntityPlayer {
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/entity/EntityPlayerSP;isUsingItem()Z")
     )
     private boolean redirectIsUsingItemSlowdown(EntityPlayerSP player) {
+        if (me.horse.port.mc.PlayerPatch.on()) {
+            // engine handles slowdown and sprint; first call is the slowdown spot
+            if (!this.tree$slowdownDone) {
+                this.tree$slowdownDone = true;
+                me.horse.port.mc.PlayerPatch.slowdown(player);
+            }
+            return false;
+        }
         KillAura killAura = (KillAura) Core.moduleManager.modules.get(KillAura.class);
         if (killAura.isBlocking() && killAura.autoBlockNoSlow.getValue()) {
             return false;
@@ -159,6 +167,7 @@ public abstract class MixinEntityPlayerSP extends MixinEntityPlayer {
 
     @Inject(method = "onLivingUpdate", at = @At("HEAD"))
     private void tree$hideNausea(CallbackInfo ci) {
+        this.tree$slowdownDone = false;
         me.horse.hook.Debuffs.hide(false, true);
     }
 
@@ -171,13 +180,15 @@ public abstract class MixinEntityPlayerSP extends MixinEntityPlayer {
     public MovementInput movementInput;
 
     @Unique
+    private boolean tree$slowdownDone;
+    @Unique
     private float tree$yaw;
     @Unique
     private float tree$pitch;
     @Unique
     private boolean tree$ground;
 
-    @Inject(method = "onUpdateWalkingPlayer", at = @At("HEAD"))
+    @Inject(method = "onUpdateWalkingPlayer", at = @At("HEAD"), cancellable = true)
     private void tree$preMotion(CallbackInfo ci) {
         MotionEvent event = Tree.get().getEventBus().post(new MotionEvent(Stage.PRE, rotationYaw, rotationPitch, onGround));
         tree$yaw = rotationYaw;
@@ -186,6 +197,12 @@ public abstract class MixinEntityPlayerSP extends MixinEntityPlayer {
         rotationYaw = event.getYaw();
         rotationPitch = event.getPitch();
         onGround = event.isOnGround();
+        if (me.horse.port.mc.PlayerPatch.on()) {
+            // engine sends the movement packets itself
+            me.horse.port.mc.PlayerPatch.walkingUpdate((EntityPlayerSP) (Object) this);
+            ci.cancel();
+            tree$postMotion(ci);
+        }
     }
 
     @Inject(method = "onUpdateWalkingPlayer", at = @At("RETURN"))

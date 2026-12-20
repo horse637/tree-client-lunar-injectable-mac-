@@ -136,6 +136,9 @@ public abstract class MixinEntityRenderer {
 
     @ModifyConstant(method = "getMouseOver", constant = @Constant(doubleValue = 3.0, ordinal = 1))
     private double modifyPickRange(double range) {
+        if (me.horse.port.module.impl.combat.ReachModule.INSTANCE != null) {
+            range = me.horse.port.module.impl.combat.ReachModule.INSTANCE.getReach(range);
+        }
         if (Core.eventManager != null) {
             PickEvent event = new PickEvent(range);
             Core.eventManager.call(event);
@@ -176,6 +179,13 @@ public abstract class MixinEntityRenderer {
         double closestDistance,
         int entityIndex
     ) {
+        if (me.horse.port.Engine.INSTANCE != null) {
+            List<Entity> filtered = me.horse.port.event.EventBus.post(new me.horse.port.event.MouseOverEntitiesEvent(candidateEntities)).entities;
+            if (filtered != candidateEntities) {
+                candidateEntities.clear();
+                candidateEntities.addAll(filtered);
+            }
+        }
         if (Core.moduleManager == null) {
             return;
         }
@@ -224,7 +234,11 @@ public abstract class MixinEntityRenderer {
 
     @Redirect(method = "getMouseOver", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/Entity;getCollisionBorderSize()F"))
     private float tree$border(Entity entity) {
-        return entity.getCollisionBorderSize() + (tree$reach != null ? (float) tree$reach.expand : 0);
+        float border = entity.getCollisionBorderSize();
+        if (me.horse.port.Engine.INSTANCE != null) {
+            border = me.horse.port.event.EventBus.post(new me.horse.port.event.EntityCollisionBorderEvent(entity, border)).border;
+        }
+        return border + (tree$reach != null ? (float) tree$reach.expand : 0);
     }
 
     @Inject(method = {"updateFogColor", "setupFog"}, at = @At("HEAD"))
