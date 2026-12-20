@@ -20,11 +20,12 @@ public final class Widener implements ClassFileTransformer {
 
     private final Map<String, Entry> entries = new HashMap<>();
 
-    private static final class Entry {
-        boolean cls;
-        final List<String> fields = new ArrayList<>();
-        final List<String> methods = new ArrayList<>();
-        final List<String[]> added = new ArrayList<>();
+    // nested classes can end up on a different loader than this one, so everything they touch is public
+    public static final class Entry {
+        public boolean cls;
+        public final List<String> fields = new ArrayList<>();
+        public final List<String> methods = new ArrayList<>();
+        public final List<String[]> added = new ArrayList<>();
     }
 
     public Widener(InputStream in) throws IOException {
@@ -146,35 +147,35 @@ public final class Widener implements ClassFileTransformer {
         }
     }
 
-    private static final class Reader {
-        final byte[] b;
-        int pos;
+    public static final class Reader {
+        public final byte[] b;
+        public int pos;
 
-        Reader(byte[] b) {
+        public Reader(byte[] b) {
             this.b = b;
         }
 
-        int u1() {
+        public int u1() {
             return b[pos++] & 0xFF;
         }
 
-        int u2() {
+        public int u2() {
             int v = at(pos);
             pos += 2;
             return v;
         }
 
-        int u4() {
+        public int u4() {
             int v = (b[pos] & 0xFF) << 24 | (b[pos + 1] & 0xFF) << 16 | (b[pos + 2] & 0xFF) << 8 | b[pos + 3] & 0xFF;
             pos += 4;
             return v;
         }
 
-        int at(int p) {
+        public int at(int p) {
             return (b[p] & 0xFF) << 8 | b[p + 1] & 0xFF;
         }
 
-        void set(int p, int v) {
+        public void set(int p, int v) {
             b[p] = (byte) (v >> 8);
             b[p + 1] = (byte) v;
         }
