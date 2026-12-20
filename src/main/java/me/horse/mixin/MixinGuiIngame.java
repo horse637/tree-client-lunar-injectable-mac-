@@ -28,7 +28,7 @@ public abstract class MixinGuiIngame {
     private ItemStack redirectHighlightedCurrentItem(InventoryPlayer inventory) {
         Scaffold scaffold = (Scaffold) Core.moduleManager.modules.get(Scaffold.class);
         int slot;
-        if (scaffold.isEnabled() && scaffold.itemSpoof.getValue() && (slot = scaffold.getSpoofSlot()) >= 0) {
+        if (scaffold.isEnabled() && scaffold.autoSwapSpoofItem.getValue() && (slot = scaffold.getSpoofSlot()) >= 0) {
             return inventory.getStackInSlot(slot);
         }
         return inventory.getCurrentItem();

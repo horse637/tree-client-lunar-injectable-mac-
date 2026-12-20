@@ -60,7 +60,7 @@ public abstract class MixinEntityRenderer {
         }
         Scaffold scaffold = (Scaffold) Core.moduleManager.modules.get(Scaffold.class);
         int slot;
-        if (scaffold.isEnabled() && scaffold.itemSpoof.getValue() && (slot = scaffold.getSpoofSlot()) >= 0) {
+        if (scaffold.isEnabled() && scaffold.autoSwapSpoofItem.getValue() && (slot = scaffold.getSpoofSlot()) >= 0) {
             this.spoofedSlot = new Box<>(this.mc.thePlayer.inventory.currentItem);
             this.mc.thePlayer.inventory.currentItem = slot;
         }
@@ -108,7 +108,7 @@ public abstract class MixinEntityRenderer {
     private void onPreUpdateRenderer(CallbackInfo ci) {
         Scaffold scaffold = (Scaffold) Core.moduleManager.modules.get(Scaffold.class);
         int slot;
-        if (scaffold.isEnabled() && scaffold.itemSpoof.getValue() && (slot = scaffold.getSpoofSlot()) >= 0) {
+        if (scaffold.isEnabled() && scaffold.autoSwapSpoofItem.getValue() && (slot = scaffold.getSpoofSlot()) >= 0) {
             this.spoofedSlot = new Box<>(this.mc.thePlayer.inventory.currentItem);
             this.mc.thePlayer.inventory.currentItem = slot;
         }

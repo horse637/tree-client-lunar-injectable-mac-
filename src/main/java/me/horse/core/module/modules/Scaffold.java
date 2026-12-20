@@ -9,6 +9,7 @@ import me.horse.core.event.events.HitBlockEvent;
 import me.horse.core.event.events.LeftClickMouseEvent;
 import me.horse.core.event.events.MoveInputEvent;
 import me.horse.core.event.events.Render2DEvent;
+import me.horse.core.event.events.Render3DEvent;
 import me.horse.core.event.events.RightClickDelayEvent;
 import me.horse.core.event.events.RightClickMouseEvent;
 import me.horse.core.event.events.SafeWalkEvent;
@@ -19,13 +20,15 @@ import me.horse.core.management.RotationState;
 import me.horse.core.module.Module;
 import me.horse.core.property.properties.BooleanProperty;
 import me.horse.core.property.properties.ModeProperty;
-import me.horse.core.property.properties.PercentProperty;
+import me.horse.core.property.properties.FloatProperty;
+import me.horse.core.property.properties.IntProperty;
 import me.horse.core.util.BlockUtil;
 import me.horse.core.util.ItemUtil;
 import me.horse.core.util.MoveUtil;
 import me.horse.core.util.PacketUtil;
 import me.horse.core.util.PlayerUtil;
 import me.horse.core.util.RandomUtil;
+import me.horse.core.util.RenderUtil;
 import me.horse.core.util.RotationUtil;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
@@ -47,10 +50,6 @@ import net.minecraft.world.WorldSettings;
 
 public class Scaffold extends Module {
     private static final Minecraft mc = Minecraft.getMinecraft();
-    private static final double[] PLACE_OFFSETS = new double[]{
-        0.03125, 0.09375, 0.15625, 0.21875, 0.28125, 0.34375, 0.40625, 0.46875,
-        0.53125, 0.59375, 0.65625, 0.71875, 0.78125, 0.84375, 0.90625, 0.96875
-    };
     private int rotationTick = 0;
     private int lastSlot = -1;
     private int blockCount = -1;
@@ -65,20 +64,34 @@ public class Scaffold extends Module {
     private boolean tellyJumping = false;
     private EnumFacing targetFacing = null;
 
-    public final ModeProperty rotations = new ModeProperty("rotations", 2, new String[]{"NONE", "DEFAULT", "BACKWARDS", "SIDEWAYS"});
-    public final ModeProperty moveFix = new ModeProperty("move-fix", 1, new String[]{"NONE", "SILENT"});
-    public final ModeProperty sprint = new ModeProperty("sprint", 0, new String[]{"NONE", "VANILLA"});
-    public final PercentProperty groundMotion = new PercentProperty("ground-motion", 100);
-    public final PercentProperty airMotion = new PercentProperty("air-motion", 100);
-    public final PercentProperty speedMotion = new PercentProperty("speed-motion", 100);
-    public final ModeProperty tower = new ModeProperty("tower", 0, new String[]{"NONE", "VANILLA", "EXTRA", "TELLY"});
-    public final ModeProperty keepY = new ModeProperty("keep-y", 0, new String[]{"NONE", "VANILLA", "EXTRA", "TELLY"});
-    public final BooleanProperty keepYOnPress = new BooleanProperty("keep-y-on-press", false, () -> this.keepY.getValue() != 0);
-    public final BooleanProperty multiPlace = new BooleanProperty("multi-place", true);
-    public final BooleanProperty safeWalk = new BooleanProperty("safe-walk", true);
-    public final BooleanProperty swing = new BooleanProperty("swing", true);
-    public final BooleanProperty itemSpoof = new BooleanProperty("item-spoof", false);
+    private static final String[] FAST_MODES = {"Disabled", "Keep-Y A", "Keep-Y B", "Telly"};
+    public final FloatProperty motion = new FloatProperty("motion", 1.0F, 0.5F, 1.5F);
+    public final ModeProperty rotation = new ModeProperty("rotation", 2, new String[]{"None", "Simple", "Smooth", "Sideways"});
+    public final ModeProperty fastScaffold = new ModeProperty("fast-scaffold", 1, FAST_MODES);
+    public final ModeProperty fastScaffoldRMB = new ModeProperty("fast-scaffold-rmb", 1, FAST_MODES);
+    public final FloatProperty fastScaffoldMotion = new FloatProperty("fast-scaffold-motion", 1.0F, 0.5F, 1.5F,
+        () -> this.fastScaffold.getValue() != 0 || this.fastScaffoldRMB.getValue() != 0);
+    public final ModeProperty multiPlace = new ModeProperty("multi-place", 0, new String[]{"Disabled", "Enabled"});
+    public final ModeProperty precision = new ModeProperty("precision", 3, new String[]{"Low", "Medium", "High", "Very high"});
+    public final BooleanProperty autoSwap = new BooleanProperty("auto-swap", true);
+    public final IntProperty autoSwapSwitchAt = new IntProperty("auto-swap-switch-at", 1, 1, 64, this.autoSwap::getValue);
+    public final BooleanProperty autoSwapOnlySameType = new BooleanProperty("auto-swap-only-same-type", true, this.autoSwap::getValue);
+    public final BooleanProperty autoSwapGreaterStack = new BooleanProperty("auto-swap-swap-to-greater-stack", false, this.autoSwap::getValue);
+    public final BooleanProperty autoSwapSpoofItem = new BooleanProperty("auto-swap-spoof-item", false, this.autoSwap::getValue);
+    public final BooleanProperty highlightBlocks = new BooleanProperty("highlight-blocks", true);
+    public final BooleanProperty jumpFacingForward = new BooleanProperty("jump-facing-forward", true);
+    public final BooleanProperty legitMotion = new BooleanProperty("legit-motion", true);
+    public final BooleanProperty safeWalk = new BooleanProperty("safe-walk", false);
+    public final BooleanProperty silentSwing = new BooleanProperty("silent-swing", true);
+    public final BooleanProperty tower = new BooleanProperty("tower", false);
+    public final ModeProperty towerMode = new ModeProperty("tower-mode", 0, new String[]{"Normal", "Extra"}, this.tower::getValue);
+    public final BooleanProperty towerDisableInLiquid = new BooleanProperty("tower-disable-in-liquid", true, this.tower::getValue);
+    public final BooleanProperty towerDisableWhileCollided = new BooleanProperty("tower-disable-while-collided", false, this.tower::getValue);
+    public final BooleanProperty towerDisableWhileHurt = new BooleanProperty("tower-disable-while-hurt", false, this.tower::getValue);
+    public final BooleanProperty towerOnlyWhileRightClicking = new BooleanProperty("tower-only-while-right-clicking", false, this.tower::getValue);
     public final BooleanProperty blockCounter = new BooleanProperty("block-counter", true);
+    private final java.util.LinkedHashMap<BlockPos, Long> placed = new java.util.LinkedHashMap<>();
+    private Item lastBlock = null;
 
     public Scaffold() {
         super("Scaffold", false, 0);
@@ -88,11 +101,11 @@ public class Scaffold extends Module {
         if (this.isTellyTick()) {
             return false;
         }
-        boolean keepYActive = this.keepY.getValue() == 1 || this.keepY.getValue() == 2;
-        if (keepYActive && this.keepYStage > 0) {
+        int fast = this.fastMode();
+        if ((fast == 1 || fast == 2) && this.keepYStage > 0) {
             return false;
         }
-        return this.sprint.getValue() == 0;
+        return this.legitMotion.getValue();
     }
 
     private boolean canScaffold() {
@@ -102,6 +115,26 @@ public class Scaffold extends Module {
         }
         LongJump longJump = (LongJump) Core.moduleManager.modules.get(LongJump.class);
         return !longJump.isEnabled() || !longJump.canStartJump() || longJump.isJumping();
+    }
+
+    // the RMB variant takes over while right click is held
+    private int fastMode() {
+        return PlayerUtil.isUsingItem() ? this.fastScaffoldRMB.getValue() : this.fastScaffold.getValue();
+    }
+
+    // None, Simple/Smooth face backwards, Sideways
+    private int rotStyle() {
+        int mode = this.rotation.getValue();
+        return mode == 0 ? 0 : mode == 3 ? 3 : 2;
+    }
+
+    private double[] offsets() {
+        int steps = 4 + this.precision.getValue() * 4;
+        double[] out = new double[steps];
+        for (int i = 0; i < steps; i++) {
+            out[i] = (i + 0.5) / steps;
+        }
+        return out;
     }
 
     private EnumFacing getBestFacing(BlockPos blockPos, BlockPos targetPos) {
@@ -194,10 +227,13 @@ public class Scaffold extends Module {
             if (mc.playerController.getCurrentGameType() != WorldSettings.GameType.CREATIVE) {
                 --this.blockCount;
             }
-            if (this.swing.getValue()) {
-                mc.thePlayer.swingItem();
-            } else {
+            if (this.silentSwing.getValue()) {
                 PacketUtil.sendPacket(new C0APacketAnimation());
+            } else {
+                mc.thePlayer.swingItem();
+            }
+            if (this.highlightBlocks.getValue()) {
+                this.placed.put(blockPos.offset(facing), System.currentTimeMillis());
             }
         }
     }
@@ -229,12 +265,7 @@ public class Scaffold extends Module {
     }
 
     private float getMotionFactor() {
-        if (!mc.thePlayer.onGround) {
-            return (float) this.airMotion.getValue() / 100.0F;
-        }
-        return MoveUtil.getSpeedEffect() > 0
-            ? (float) this.speedMotion.getValue() / 100.0F
-            : (float) this.groundMotion.getValue() / 100.0F;
+        return this.keepYStage > 0 && this.fastMode() != 0 ? this.fastScaffoldMotion.getValue() : this.motion.getValue();
     }
 
     private double getRandomStepOffset() {
@@ -252,11 +283,41 @@ public class Scaffold extends Module {
 
     private boolean isTellyTick() {
         if (mc.thePlayer.onGround && MoveUtil.isForwardPressed() && !PlayerUtil.isBlockAbove()) {
-            boolean tellyKeepY = this.keepY.getValue() == 3;
-            boolean tellyTower = this.tower.getValue() == 3;
-            return (tellyKeepY && this.keepYStage > 0) || (tellyTower && mc.gameSettings.keyBindJump.isKeyDown());
+            int fast = this.fastMode();
+            boolean forwardJump = fast == 3 || (fast != 0 && this.jumpFacingForward.getValue());
+            return forwardJump && this.keepYStage > 0;
         }
         return false;
+    }
+
+    // hotbar slot to swap to, -1 keeps the current one
+    private int pickBlockSlot() {
+        int current = mc.thePlayer.inventory.currentItem;
+        int best = -1;
+        int bestSize = Math.max(this.blockCount, 0);
+        for (int i = 1; i < 9; ++i) {
+            int slot = (current + i) % 9;
+            ItemStack stack = mc.thePlayer.inventory.getStackInSlot(slot);
+            if (!ItemUtil.isBlock(stack) || stack.stackSize <= bestSize) {
+                continue;
+            }
+            if (this.autoSwapOnlySameType.getValue() && this.lastBlock != null && stack.getItem() != this.lastBlock) {
+                continue;
+            }
+            best = slot;
+            bestSize = stack.stackSize;
+            if (!this.autoSwapGreaterStack.getValue()) {
+                break;
+            }
+        }
+        // only-same-type ran dry, any block beats falling
+        if (best == -1 && this.blockCount <= 0 && this.lastBlock != null && this.autoSwapOnlySameType.getValue()) {
+            Item keep = this.lastBlock;
+            this.lastBlock = null;
+            best = this.pickBlockSlot();
+            this.lastBlock = keep;
+        }
+        return best;
     }
 
     public int getSpoofSlot() {
@@ -279,8 +340,7 @@ public class Scaffold extends Module {
                 ++this.keepYStage;
             }
             if (this.keepYStage == 0
-                && this.keepY.getValue() != 0
-                && (!this.keepYOnPress.getValue() || PlayerUtil.isUsingItem())
+                && this.fastMode() != 0
                 && !mc.gameSettings.keyBindJump.isKeyDown()
                 && !mc.thePlayer.isPotionActive(Potion.jump)) {
                 this.keepYStage = 1;
@@ -295,19 +355,17 @@ public class Scaffold extends Module {
         ItemStack heldStack = mc.thePlayer.getHeldItem();
         int heldBlocks = ItemUtil.isBlock(heldStack) ? heldStack.stackSize : 0;
         this.blockCount = Math.min(this.blockCount, heldBlocks);
-        if (this.blockCount <= 0) {
-            int startSlot = mc.thePlayer.inventory.currentItem;
-            if (this.blockCount == 0) {
-                --startSlot;
-            }
-            for (int i = startSlot; i > startSlot - 9; --i) {
-                int hotbarSlot = (i % 9 + 9) % 9;
-                ItemStack slotStack = mc.thePlayer.inventory.getStackInSlot(hotbarSlot);
-                if (ItemUtil.isBlock(slotStack)) {
-                    mc.thePlayer.inventory.currentItem = hotbarSlot;
-                    this.blockCount = slotStack.stackSize;
-                    break;
-                }
+        if (heldBlocks > 0) {
+            this.lastBlock = heldStack.getItem();
+        }
+        if (this.blockCount < 0 && heldBlocks > 0) {
+            this.blockCount = heldBlocks;
+        }
+        if (this.autoSwap.getValue() && (this.blockCount <= 0 || this.blockCount < this.autoSwapSwitchAt.getValue())) {
+            int slot = this.pickBlockSlot();
+            if (slot != -1) {
+                mc.thePlayer.inventory.currentItem = slot;
+                this.blockCount = mc.thePlayer.inventory.getStackInSlot(slot).stackSize;
             }
         }
         float lastYaw = event.getLastYaw();
@@ -321,7 +379,7 @@ public class Scaffold extends Module {
             if (this.yaw == -180.0F && this.pitch == 0.0F) {
                 this.pitch = RotationUtil.quantizeAngle(RandomUtil.nextFloat(65.0F, 85.0F), lastPitch);
             }
-            switch (this.rotations.getValue()) {
+            switch (this.rotStyle()) {
                 case 2:
                     this.yaw = RotationUtil.quantizeAngle(backwardsYaw, lastYaw);
                     break;
@@ -333,9 +391,10 @@ public class Scaffold extends Module {
         BlockData blockData = this.findBlockData();
         Vec3 hitVec = null;
         if (blockData != null) {
-            double[] xOffsets = PLACE_OFFSETS;
-            double[] yOffsets = PLACE_OFFSETS;
-            double[] zOffsets = PLACE_OFFSETS;
+            double[] grid = this.offsets();
+            double[] xOffsets = grid;
+            double[] yOffsets = grid;
+            double[] zOffsets = grid;
             switch (blockData.getFacing()) {
                 case DOWN:
                     yOffsets = new double[]{0.0};
@@ -400,7 +459,7 @@ public class Scaffold extends Module {
         if (this.canRotate && MoveUtil.isForwardPressed()) {
             float yawOffset = Math.abs(MathHelper.wrapAngleTo180_float(backwardsYaw - this.yaw));
             if (yawOffset < 90.0F) {
-                switch (this.rotations.getValue()) {
+                switch (this.rotStyle()) {
                     case 2:
                         this.yaw = RotationUtil.quantizeAngle(backwardsYaw, lastYaw);
                         break;
@@ -410,7 +469,7 @@ public class Scaffold extends Module {
                 }
             }
         }
-        if (this.rotations.getValue() != 0) {
+        if (this.rotStyle() != 0) {
             float targetYaw = this.yaw;
             float targetPitch = this.pitch;
             if (this.isTellyTick()) {
@@ -421,7 +480,7 @@ public class Scaffold extends Module {
                 this.tellyJumping = true;
             } else {
                 float yawDelta = MathHelper.wrapAngleTo180_float(this.yaw - event.getLastYaw());
-                float maxTurn = RandomUtil.nextFloat(80.0F, 90.0F);
+                float maxTurn = this.rotation.getValue() == 2 ? RandomUtil.nextFloat(40.0F, 50.0F) : RandomUtil.nextFloat(80.0F, 90.0F);
                 if (this.tellyJumping && mc.thePlayer.motionY > 0.0 && this.rotationTick <= 1) {
                     maxTurn = RandomUtil.nextFloat(30.0F, 35.0F);
                 }
@@ -432,13 +491,11 @@ public class Scaffold extends Module {
                 }
             }
             event.setRotation(targetYaw, targetPitch, 3);
-            if (this.moveFix.getValue() == 1) {
-                event.setMoveYaw(targetYaw, 3);
-            }
+            event.setMoveYaw(targetYaw, 3);
         }
         if (blockData != null && hitVec != null && this.rotationTick <= 0) {
             this.placeBlock(blockData.getBlockPos(), blockData.getFacing(), hitVec);
-            if (this.multiPlace.getValue()) {
+            if (this.multiPlace.getValue() == 1) {
                 for (int extra = 0; extra < 3; ++extra) {
                     blockData = this.findBlockData();
                     if (blockData == null) {
@@ -494,7 +551,7 @@ public class Scaffold extends Module {
                 this.placeBlock(belowPos, this.targetFacing, hitVec);
             }
             this.targetFacing = null;
-        } else if (this.keepY.getValue() == 2 && this.keepYStage > 0 && !mc.thePlayer.onGround) {
+        } else if (this.fastMode() == 2 && this.keepYStage > 0 && !mc.thePlayer.onGround) {
             int nextY = MathHelper.floor_double(mc.thePlayer.posY + mc.thePlayer.motionY);
             if (nextY <= this.startY && mc.thePlayer.posY > (double) (this.startY + 1)) {
                 this.shouldKeepY = true;
@@ -512,13 +569,13 @@ public class Scaffold extends Module {
         if (!this.isEnabled()) {
             return;
         }
-        if (!mc.thePlayer.isCollidedHorizontally
-            && mc.thePlayer.hurtTime <= 5
+        if (mc.thePlayer.hurtTime <= 5
             && !mc.thePlayer.isPotionActive(Potion.jump)
             && mc.gameSettings.keyBindJump.isKeyDown()
-            && ItemUtil.isHoldingPlaceableBlock()) {
+            && ItemUtil.isHoldingPlaceableBlock()
+            && this.canTower()) {
             int yFraction = (int) (mc.thePlayer.posY % 1.0 * 100.0);
-            switch (this.tower.getValue()) {
+            switch (this.tower.getValue() ? this.towerMode.getValue() + 1 : 0) {
                 case 1:
                     switch (this.towerTick) {
                         case 0:
@@ -651,11 +708,38 @@ public class Scaffold extends Module {
         }
     }
 
+    private boolean canTower() {
+        if (this.towerDisableInLiquid.getValue() && (mc.thePlayer.isInWater() || mc.thePlayer.isInLava())) {
+            return false;
+        }
+        if (this.towerDisableWhileCollided.getValue() && mc.thePlayer.isCollidedHorizontally) {
+            return false;
+        }
+        if (this.towerDisableWhileHurt.getValue() && mc.thePlayer.hurtTime > 0) {
+            return false;
+        }
+        return !this.towerOnlyWhileRightClicking.getValue() || PlayerUtil.isUsingItem();
+    }
+
+    @EventTarget
+    public void onRender3D(Render3DEvent event) {
+        if (!this.isEnabled() || this.placed.isEmpty()) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        this.placed.values().removeIf(time -> now - time > 600L);
+        RenderUtil.enableRenderState();
+        for (java.util.Map.Entry<BlockPos, Long> entry : this.placed.entrySet()) {
+            int alpha = (int) (70.0F * (1.0F - (float) (now - entry.getValue()) / 600.0F));
+            RenderUtil.drawBlockBox(entry.getKey(), 1.0, 90, 200, 120, Math.max(alpha, 0));
+        }
+        RenderUtil.disableRenderState();
+    }
+
     @EventTarget
     public void onRightClickDelay(RightClickDelayEvent event) {
         if (this.isEnabled()) {
-            if (this.moveFix.getValue() == 1
-                && RotationState.isRotated()
+            if (RotationState.isRotated()
                 && RotationState.getPriority() == 3.0F
                 && MoveUtil.isForwardPressed()) {
                 MoveUtil.fixStrafe(RotationState.getMoveYaw());
@@ -767,6 +851,8 @@ public class Scaffold extends Module {
             this.lastSlot = -1;
         }
         this.blockCount = -1;
+        this.lastBlock = null;
+        this.placed.clear();
         this.rotationTick = 0;
         this.yaw = -180.0F;
         this.pitch = 0.0F;

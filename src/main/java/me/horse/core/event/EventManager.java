@@ -10,6 +10,7 @@ import java.util.Map;
 
 public class EventManager {
     private final Map<Class<? extends Event>, List<EventListener>> registry = new LinkedHashMap<>();
+    private final java.util.Set<Method> reported = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     public void register(Object target) {
         for (Method method : target.getClass().getDeclaredMethods()) {
@@ -40,7 +41,13 @@ public class EventManager {
             for (EventListener listener : listeners) {
                 try {
                     listener.getMethod().invoke(listener.getTarget(), event);
-                } catch (IllegalAccessException | IllegalArgumentException | InvocationTargetException ignored) {
+                } catch (IllegalAccessException | IllegalArgumentException | InvocationTargetException e) {
+                    // log each broken listener once so a dead module shows up in latest.log
+                    if (this.reported.add(listener.getMethod())) {
+                        Throwable cause = e instanceof InvocationTargetException ? e.getCause() : e;
+                        me.horse.Tree.LOGGER.error("event listener failed: " + listener.getTarget().getClass().getSimpleName()
+                            + "." + listener.getMethod().getName(), cause);
+                    }
                 }
             }
         }
