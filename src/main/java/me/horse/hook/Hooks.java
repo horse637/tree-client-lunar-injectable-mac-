@@ -31,7 +31,11 @@ public final class Hooks {
 
     public static void frame() {
         pollKeys();
-        if (Tree.ready() && mc.thePlayer != null && mc.theWorld != null) {
+        if (mc.thePlayer == null || mc.theWorld == null) return;
+        if (Core.eventManager != null) {
+            Core.eventManager.call(new me.horse.core.event.events.FrameEvent());
+        }
+        if (Tree.ready()) {
             Tree.get().getEventBus().post(new FrameEvent());
         }
     }
