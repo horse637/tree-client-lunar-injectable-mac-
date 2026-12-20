@@ -22,6 +22,7 @@ public final class Hooks {
     public static void tick() {
         Tree.start();
         Tree.get().getEventBus().post(new TickEvent());
+        pollKeys();
     }
 
     public static void endTick() {
@@ -29,6 +30,7 @@ public final class Hooks {
     }
 
     public static void frame() {
+        pollKeys();
         if (Tree.ready() && mc.thePlayer != null && mc.theWorld != null) {
             Tree.get().getEventBus().post(new FrameEvent());
         }
@@ -38,13 +40,18 @@ public final class Hooks {
         if (Tree.ready()) Tree.get().getEventBus().post(new WorldLoadEvent());
     }
 
-    public static void key() {
-        int key = Keyboard.getEventKey();
-        if (!Tree.ready() || !Keyboard.getEventKeyState() || key == Keyboard.KEY_NONE || mc.currentScreen != null) {
-            return;
-        }
-        if (!Tree.get().getEventBus().post(new KeyEvent(key)).isCancelled()) {
-            Tree.get().getModuleManager().onKey(key);
+    // lunar rewrote the input loop, so keys are polled instead of hooked
+    private static final boolean[] down = new boolean[Keyboard.KEYBOARD_SIZE];
+
+    public static void pollKeys() {
+        if (!Tree.ready()) return;
+        boolean ingame = mc.currentScreen == null;
+        for (int key = 1; key < down.length; key++) {
+            boolean now = Keyboard.isKeyDown(key);
+            if (now && !down[key] && ingame && !Tree.get().getEventBus().post(new KeyEvent(key)).isCancelled()) {
+                Tree.get().getModuleManager().onKey(key);
+            }
+            down[key] = now;
         }
     }
 

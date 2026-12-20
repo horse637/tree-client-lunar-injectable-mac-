@@ -11,6 +11,7 @@ weave {
         name = "Tree"
         modId = "tree"
         entryPoints = listOf("me.horse.TreeMod")
+        tweakers = listOf("me.horse.TreeTweaker")
         mixinConfigs = listOf("mixins.tree.json")
         mcpMappings()
     }

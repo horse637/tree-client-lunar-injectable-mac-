@@ -115,11 +115,6 @@ public abstract class MixinMinecraft {
         }
     }
 
-    @Inject(method = "runTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;dispatchKeypresses()V"))
-    private void onDispatchKeypresses(CallbackInfo ci) {
-        Hooks.key();
-    }
-
     @Redirect(
         method = "runTick",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/settings/KeyBinding;setKeyBindState(IZ)V")
