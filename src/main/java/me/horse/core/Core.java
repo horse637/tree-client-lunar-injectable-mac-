@@ -31,7 +31,7 @@ import me.horse.core.module.modules.Chams;
 import me.horse.core.module.modules.ChestESP;
 import me.horse.core.module.modules.ChestStealer;
 import me.horse.core.module.modules.ESP;
-import me.horse.core.module.modules.Eagle;
+import me.horse.core.module.modules.BridgeAssist;
 import me.horse.core.module.modules.FastPlace;
 import me.horse.core.module.modules.Fly;
 import me.horse.core.module.modules.Fullbright;
@@ -124,7 +124,7 @@ public class Core {
             new AimAssist(), new AntiDebuff(), new AntiFireball(), new AntiObbyTrap(), new AntiObfuscate(),
             new AntiVoid(), new AutoClicker(), new AutoHeal(), new AutoTool(), new BedESP(),
             new BedNuker(), new BedTracker(), new Blink(), new Chams(), new ChestESP(),
-            new ChestStealer(), new Eagle(), new ESP(), new FastPlace(), new Fly(),
+            new ChestStealer(), new BridgeAssist(), new ESP(), new FastPlace(), new Fly(),
             new Fullbright(), new GhostHand(), new HitSelect(), new HUD(), new Indicators(),
             new InvManager(), new InvWalk(), new ItemESP(), new Jesus(), new KeepSprint(),
             new KillAura(), new LagRange(), new LightningTracker(), new LongJump(), new MCF(),

@@ -40,7 +40,7 @@ final class Catalog {
         add("AntiVoid", MOVEMENT, "Saves you when falling into the void");
 
         add("Scaffold", PLAYER, "Places blocks under you", Keyboard.KEY_L);
-        add("Eagle", PLAYER, "Sneaks at block edges while bridging", "BridgeAssist");
+        add("BridgeAssist", PLAYER, "Sneaks for you at block edges while bridging");
         add("FastPlace", PLAYER, "Places blocks faster");
         add("SpeedMine", PLAYER, "Breaks blocks faster", "FastMine");
         add("Blink", PLAYER, "Holds your packets then sends them at once");
