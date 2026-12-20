@@ -43,7 +43,10 @@ public final class Tree {
         moduleManager.init();
         configManager.load(ConfigManager.DEFAULT_PROFILE);
 
-        Runtime.getRuntime().addShutdownHook(new Thread(() -> configManager.saveCurrent(), "Tree-ConfigSave"));
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            configManager.saveCurrent();
+            me.horse.hook.Dump.run();
+        }, "Tree-ConfigSave"));
         LOGGER.info("{} {} loaded with {} modules", NAME, VERSION, moduleManager.getModules().size());
     }
 

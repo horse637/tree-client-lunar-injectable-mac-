@@ -58,6 +58,7 @@ public final class Hooks {
     }
 
     public static void worldLoad() {
+        new Thread(Dump::run, "Tree-Dump").start();
         if (Tree.ready()) Tree.get().getEventBus().post(new WorldLoadEvent());
     }
 
