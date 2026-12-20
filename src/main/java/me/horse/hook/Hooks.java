@@ -1,0 +1,75 @@
+package me.horse.hook;
+
+import me.horse.Tree;
+import me.horse.event.impl.FrameEvent;
+import me.horse.event.impl.KeyEvent;
+import me.horse.event.impl.Render2DEvent;
+import me.horse.event.impl.Render3DEvent;
+import me.horse.event.impl.TickEvent;
+import me.horse.event.impl.WorldLoadEvent;
+import me.horse.core.Core;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ScaledResolution;
+import org.lwjgl.input.Keyboard;
+
+// stand-ins for the forge events, called from the mixins
+public final class Hooks {
+    private static final Minecraft mc = Minecraft.getMinecraft();
+
+    private Hooks() {
+    }
+
+    public static void tick() {
+        Tree.start();
+        Tree.get().getEventBus().post(new TickEvent());
+    }
+
+    public static void endTick() {
+        if (Tree.ready()) Tree.get().endTick();
+    }
+
+    public static void frame() {
+        if (Tree.ready() && mc.thePlayer != null && mc.theWorld != null) {
+            Tree.get().getEventBus().post(new FrameEvent());
+        }
+    }
+
+    public static void worldLoad() {
+        if (Tree.ready()) Tree.get().getEventBus().post(new WorldLoadEvent());
+    }
+
+    public static void key() {
+        int key = Keyboard.getEventKey();
+        if (!Tree.ready() || !Keyboard.getEventKeyState() || key == Keyboard.KEY_NONE || mc.currentScreen != null) {
+            return;
+        }
+        if (!Tree.get().getEventBus().post(new KeyEvent(key)).isCancelled()) {
+            Tree.get().getModuleManager().onKey(key);
+        }
+    }
+
+    public static void render2D(float partialTicks) {
+        if (mc.thePlayer == null || mc.theWorld == null) return;
+        if (Core.eventManager != null) {
+            Core.eventManager.call(new me.horse.core.event.events.Render2DEvent(partialTicks));
+        }
+        if (Tree.ready()) {
+            Tree.get().getEventBus().post(new Render2DEvent(new ScaledResolution(mc), partialTicks));
+        }
+    }
+
+    public static void render3D(float partialTicks) {
+        if (Core.eventManager != null) {
+            Core.eventManager.call(new me.horse.core.event.events.Render3DEvent(partialTicks));
+        }
+        if (Tree.ready()) {
+            Tree.get().getEventBus().post(new Render3DEvent(partialTicks));
+        }
+    }
+
+    public static boolean chat(String message) {
+        if (!Tree.ready() || !message.trim().equalsIgnoreCase("/tree")) return false;
+        Tree.get().queueMenu();
+        return true;
+    }
+}
