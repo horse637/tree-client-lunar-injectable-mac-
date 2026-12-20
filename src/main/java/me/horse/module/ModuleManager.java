@@ -23,6 +23,18 @@ public final class ModuleManager {
     private final EventBus bus;
     private final Map<Class<?>, Module> modules = new LinkedHashMap<>();
 
+    // the set Michael actually uses (his config), plus the lag modules and reach
+    private static final java.util.Set<String> KEEP = new java.util.HashSet<>(java.util.Arrays.asList(
+            "killaura", "aimassist", "autoclicker", "velocity", "reach", "hitboxes", "hitselect", "nohitdelay",
+            "backtrack", "antibot", "autoblock", "wtap", "displace", "antifireball",
+            "fakelag", "lagrange", "blink",
+            "sprint", "scaffold", "bridgeassist", "clutch", "safewalk", "noslow", "invwalk", "longjump", "timer", "stasis",
+            "fastplace", "fastmine", "speedmine", "autotool", "cheststealer", "invmanager", "antidebuff",
+            "autoblockin", "beddefender",
+            "esp", "nametags", "bedesp", "itemesp", "trajectories", "indicators", "targethud", "nohurtcam",
+            "freelook", "fullbright", "breakprogress",
+            "hud", "clickgui"));
+
     public ModuleManager(EventBus bus) {
         this.bus = bus;
     }
@@ -54,6 +66,7 @@ public final class ModuleManager {
         ).forEach(this::add);
 
         addEngineModules();
+        modules.values().removeIf(m -> !KEEP.contains(norm(m.getName())));
 
         modules.values().stream()
                 .filter(Module::isEnabledByDefault)
