@@ -22,14 +22,14 @@ import net.minecraft.util.Vec3;
 @ModuleInfo(name = "FakeLag", description = "Delays your packets to look laggy", category = Category.COMBAT)
 public final class FakeLag extends Module {
     private final ModeSetting mode = register(new ModeSetting("Mode", "Static", "Static", "Pulse"));
-    private final NumberSetting inbound = register(new NumberSetting("Inbound", 0, 0, 1000, 10).unit("ms"));
-    private final NumberSetting outbound = register(new NumberSetting("Outbound", 150, 0, 1000, 10).unit("ms"));
-    private final BooleanSetting realtimeDamage = register(new BooleanSetting("Realtime damage", true));
-    private final BooleanSetting nearEnemy = register(new BooleanSetting("Only near enemies", true));
+    private final NumberSetting inbound = register(new NumberSetting("Inbound", 50, 0, 1000, 10).unit("ms"));
+    private final NumberSetting outbound = register(new NumberSetting("Outbound", 50, 0, 1000, 10).unit("ms"));
+    private final BooleanSetting realtimeDamage = register(new BooleanSetting("Realtime damage", false));
+    private final BooleanSetting nearEnemy = register(new BooleanSetting("Only near enemies", false));
     private final NumberSetting enemyRange = register(new NumberSetting("Enemy range", 6, 3, 12, 0.5)).visibleWhen(nearEnemy::isEnabled);
     private final BooleanSetting holdingWeapon = register(new BooleanSetting("Holding weapon", false));
     private final BooleanSetting attacked = register(new BooleanSetting("Attacked", false));
-    private final BooleanSetting inGame = register(new BooleanSetting("No screen open", true));
+    private final BooleanSetting inGame = register(new BooleanSetting("No screen open", false));
     private final BooleanSetting showServer = register(new BooleanSetting("Show server position", true));
     private final ColorSetting serverColour = register(new ColorSetting("Server position colour", 0xFFFF5555, Theme.PRESETS)).visibleWhen(showServer::isEnabled);
 

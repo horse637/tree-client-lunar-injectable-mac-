@@ -25,11 +25,14 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.network.Packet;
 import net.minecraft.network.play.INetHandlerPlayClient;
 import net.minecraft.network.play.server.S00PacketKeepAlive;
+import net.minecraft.network.play.server.S06PacketUpdateHealth;
 import net.minecraft.network.play.server.S08PacketPlayerPosLook;
 import net.minecraft.network.play.server.S12PacketEntityVelocity;
 import net.minecraft.network.play.server.S14PacketEntity;
 import net.minecraft.network.play.server.S18PacketEntityTeleport;
 import net.minecraft.network.play.server.S19PacketEntityHeadLook;
+import net.minecraft.network.play.server.S19PacketEntityStatus;
+import net.minecraft.network.play.server.S29PacketSoundEffect;
 import net.minecraft.network.play.server.S40PacketDisconnect;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.AxisAlignedBB;
@@ -95,6 +98,7 @@ public final class Backtrack extends Module {
 
     @Subscribe
     private final Listener<AttackEvent> onAttack = e -> {
+        me.horse.hook.Hooks.live("AttackEvent");
         if (!(e.getTarget() instanceof EntityPlayer)) return;
         if (target != e.getTarget()) {
             stop();
@@ -114,25 +118,19 @@ public final class Backtrack extends Module {
     private boolean shouldHold() {
         EntityPlayer t = target;
         if (t == null || t.isDead || !mc.theWorld.loadedEntityList.contains(t)) return false;
+        if (!mc.inGameHasFocus) return false;
         if (sinceAttack.passed(1000)) return false;
         if (mousePressed.isEnabled() && !Mouse.isButtonDown(0)) return false;
         if (holdingWeapon.isEnabled() && !InvUtil.holdingWeapon()) return false;
-        if (disableWhenHit.isEnabled() && mc.thePlayer.hurtTime > 0) return false;
         if (t.hurtTime * 50 > maximumHurtTime.getDouble()) return false;
         if (!active && !sinceStop.passed(cooldown.getDouble())) return false;
-        double real = realDistance(t);
-        double shown = RotationUtil.distance(t);
-        // only worth it while they're moving away from us
-        if (real < targetDistance.getLow() || real > targetDistance.getHigh()) return false;
-        // once it stops helping (they came back towards us) drop it
-        return !smart.isEnabled() || (active ? real - shown >= -0.05 : real - shown > 0.01);
-    }
-
-    private double realDistance(EntityPlayer t) {
-        double hw = t.width / 2 + 0.1;
-        AxisAlignedBB box = new AxisAlignedBB(realX - hw, realY - 0.1, realZ - hw, realX + hw, realY + t.height + 0.1, realZ + hw);
-        Vec3 eyes = RotationUtil.eyes();
-        return RotationUtil.closest(box, eyes).distanceTo(eyes);
+        double dist = mc.thePlayer.getDistanceToEntity(t);
+        if (dist < targetDistance.getLow() || dist > targetDistance.getHigh()) return false;
+        Vec3 feet = mc.thePlayer.getPositionVector();
+        Vec3 server = new Vec3(t.serverPosX / 32.0, t.serverPosY / 32.0, t.serverPosZ / 32.0);
+        // keep holding while the real spot is at least as far as what we see, start once they move away
+        if (active) return feet.distanceTo(new Vec3(realX, realY, realZ)) - feet.distanceTo(server) >= -0.05;
+        return !smart.isEnabled() || feet.distanceTo(server) - feet.distanceTo(t.getPositionVector()) > 0.01;
     }
 
     @Subscribe(priority = Subscribe.LOWEST)
@@ -147,6 +145,9 @@ public final class Backtrack extends Module {
             return;
         }
         if (!active || p instanceof S40PacketDisconnect || p instanceof S00PacketKeepAlive) return;
+        // hit effects and sounds go through right away
+        if (p instanceof S06PacketUpdateHealth || p instanceof S29PacketSoundEffect) return;
+        if (p instanceof S19PacketEntityStatus && t != null && ((S19PacketEntityStatus) p).getEntity(mc.theWorld) == t) return;
         if (!applyHeadRotation.isEnabled() && p instanceof S19PacketEntityHeadLook) return;
         synchronized (queue) {
             queue.add(new Held(p));
@@ -187,9 +188,21 @@ public final class Backtrack extends Module {
         if (active && !hold) {
             stop();
         } else if (hold) {
+            if (!active) resync();
             active = true;
         }
         release(false);
+    }
+
+    private void resync() {
+        EntityPlayer t = target;
+        synchronized (queue) {
+            if (t == null || !queue.isEmpty()) return;
+            realX = t.serverPosX / 32.0;
+            realY = t.serverPosY / 32.0;
+            realZ = t.serverPosZ / 32.0;
+            realYaw = t.rotationYaw;
+        }
     }
 
     @SuppressWarnings("unchecked")

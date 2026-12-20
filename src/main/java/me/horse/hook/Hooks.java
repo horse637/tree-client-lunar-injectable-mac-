@@ -39,7 +39,7 @@ public final class Hooks {
     private static long overlayFrame = -1;
 
     // logs each hook the first time it fires, so the game log shows what lunar lets through
-    private static void live(String hook) {
+    public static void live(String hook) {
         if (live.add(hook)) Tree.LOGGER.info("hook live: {}", hook);
     }
 

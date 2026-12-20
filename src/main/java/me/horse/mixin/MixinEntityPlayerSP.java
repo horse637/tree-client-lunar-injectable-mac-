@@ -62,6 +62,7 @@ public abstract class MixinEntityPlayerSP extends MixinEntityPlayer {
         if (Core.eventManager == null) {
             return;
         }
+        me.horse.hook.Hooks.live("UpdateEvent");
         UpdateEvent event = new UpdateEvent(this.lastReportedYaw, this.lastReportedPitch, this.rotationYaw, this.rotationPitch);
         Core.eventManager.call(event);
         RotationState.applyState(event.isRotated() && !this.isRiding(), event.getYaw(), event.getPitch(), event.getMoveYaw(), event.getPriority());
