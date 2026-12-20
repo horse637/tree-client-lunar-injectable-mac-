@@ -9,5 +9,8 @@ public final class TreeTweaker implements Tweaker {
     @Override
     public void tweak(Instrumentation inst) {
         System.setProperty("weave.api.minecraft.enabled", "false");
+        // temporary: dumps the patched classes to .mixin.out so we can see which injections land on lunar
+        System.setProperty("mixin.debug.export", "true");
+        System.setProperty("mixin.debug.countInjections", "true");
     }
 }

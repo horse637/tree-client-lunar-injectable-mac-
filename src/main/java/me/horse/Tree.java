@@ -16,7 +16,7 @@ import java.io.File;
 public final class Tree {
     public static final String MOD_ID = "tree";
     public static final String NAME = "Tree";
-    public static final String VERSION = "0.8.5";
+    public static final String VERSION = "0.8.6";
     public static final Logger LOGGER = LogManager.getLogger(NAME);
 
     private static Tree instance;
