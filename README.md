@@ -12,9 +12,9 @@ Jar ends up in `build/libs/tree-lunar-<version>.jar`. Needs JDK 17+ to run Gradl
 
 ## Install (Mac)
 
-Lunar's launcher has no JVM arguments box anymore, so the agent goes in through `JAVA_TOOL_OPTIONS`, which the game JVM inherits from the launcher.
+Lunar keeps its JVM arguments in `~/.lunarclient/settings/launcher.json` (`settings.jvmArgs`); the box only shows in the launcher with Advanced Mode on.
 
-Put `scripts/Launch Lunar with Tree.command` in the same folder as `weave-loader-1.4.1.jar` and `tree-lunar-<version>.jar`, then double-click it. It copies both into `~/.weave`, restarts the Lunar launcher with Weave attached, and you launch 1.8.9 as usual. Use it every time you want Tree loaded; opening Lunar normally runs it clean.
+Put `scripts/Launch Lunar with Tree.command` next to `weave-loader-1.4.1.jar` and `tree-lunar-<version>.jar` and double-click it. It copies the loader to `~/.weave/weave-loader.jar` and the newest mod jar to `~/.weave/mods/1.8.9/`, closes Lunar, appends `-javaagent:~/.weave/weave-loader.jar` to the JVM args (keeps whatever was there, backup in `launcher.json.tree-backup`), and reopens Lunar. After that Tree loads every time 1.8.9 launches. Run it again whenever there's a new jar.
 
 Weave loader jar: `net.weavemc:loader:1.4.1:all` from Weave's maven (`https://gitlab.com/api/v4/projects/80566527/packages/maven`).
 

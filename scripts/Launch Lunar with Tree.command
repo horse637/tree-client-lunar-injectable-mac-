@@ -1,27 +1,33 @@
 #!/bin/bash
-# copies the loader + newest tree jar into ~/.weave, then starts lunar with weave attached
+# installs the loader + newest tree jar into ~/.weave and adds weave to lunar's jvm args, then opens lunar
 here="$(cd "$(dirname "$0")" && pwd)"
-mkdir -p "$HOME/.weave/mods"
-cp -f "$here"/weave-loader-*.jar "$HOME/.weave/weave-loader.jar"
-rm -f "$HOME/.weave/mods"/tree-lunar-*.jar
-cp -f "$(ls -t "$here"/tree-lunar-*.jar | head -1)" "$HOME/.weave/mods/"
+mods="$HOME/.weave/mods/1.8.9"
+agent="$HOME/.weave/weave-loader.jar"
+settings="$HOME/.lunarclient/settings/launcher.json"
 
-app=""
-for a in "/Applications/Lunar Client.app" "$HOME/Applications/Lunar Client.app"; do
-    [ -d "$a" ] && app="$a" && break
-done
-if [ -z "$app" ]; then
-    echo "Couldn't find Lunar Client.app in Applications"
-    read -n 1 -s -r -p "Press any key to close"
-    exit 1
-fi
-exe="$app/Contents/MacOS/$(defaults read "$app/Contents/Info" CFBundleExecutable)"
+mkdir -p "$mods"
+cp -f "$(ls -t "$here"/weave-loader-*.jar | head -1)" "$agent"
+rm -f "$HOME/.weave/mods"/tree-lunar-*.jar "$mods"/tree-lunar-*.jar
+cp -f "$(ls -t "$here"/tree-lunar-*.jar | head -1)" "$mods/"
 
+# lunar has to be closed or it can write its settings back over ours
 osascript -e 'quit app "Lunar Client"' >/dev/null 2>&1
-sleep 2
+for _ in $(seq 1 40); do pgrep -xq "Lunar Client" || break; sleep 0.5; done
 
-export JAVA_TOOL_OPTIONS="-javaagent:$HOME/.weave/weave-loader.jar"
-nohup "$exe" >/dev/null 2>&1 &
-disown
-echo "Lunar started with Weave. Launch 1.8.9 from the launcher."
-sleep 2
+[ -f "$settings.tree-backup" ] || cp "$settings" "$settings.tree-backup"
+osascript -l JavaScript - "$settings" "$agent" <<'EOF'
+ObjC.import('Foundation');
+function run(argv) {
+    const [path, agent] = argv;
+    const d = JSON.parse($.NSString.stringWithContentsOfFileEncodingError(path, $.NSUTF8StringEncoding, null).js);
+    d.settings = d.settings || {};
+    let args = (d.settings.jvmArgs || '').trim();
+    if (!args.includes(agent)) args = (args ? args + ' ' : '') + '-javaagent:' + agent;
+    d.settings.jvmArgs = args;
+    $(JSON.stringify(d, null, '\t')).writeToFileAtomicallyEncodingError(path, true, $.NSUTF8StringEncoding, null);
+    return 'JVM args: ' + args;
+}
+EOF
+
+open -a "Lunar Client"
+echo "Done. Launch 1.8.9 from the launcher, Tree loads with it."
