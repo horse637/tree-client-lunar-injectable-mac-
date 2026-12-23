@@ -20,6 +20,8 @@ Put `scripts/Launch Lunar with Tree.command` next to `weave-loader-1.4.1.jar` an
 
 Same jars. Put `scripts/Launch Lunar with Tree.bat` and `scripts/install-windows.ps1` next to them and double-click the `.bat`. It does the same thing as the Mac script with `%USERPROFILE%\.weave` and `%USERPROFILE%\.lunarclient`.
 
+`Remove Tree.command` / `Remove Tree.bat` undo the install. The step-by-step guides that ship with the jars are in `scripts/guide`.
+
 Weave loader jar: `net.weavemc:loader:1.4.1:all` from Weave's maven (`https://gitlab.com/api/v4/projects/80566527/packages/maven`).
 
 ## Differences from the Forge build

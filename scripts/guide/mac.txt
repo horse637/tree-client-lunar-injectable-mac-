@@ -1,0 +1,99 @@
+TREE CLIENT FOR LUNAR (MAC)
+===========================
+
+What you need
+  - A Mac with Lunar Client installed.
+  - A Minecraft account that's already logged in to Lunar.
+  - Nothing else. You don't need Forge or Java.
+
+Tree only works on version 1.8.9.
+
+
+STEP 1: GET LUNAR READY
+  1. If you don't have Lunar, get it from lunarclient.com and install it.
+  2. Open Lunar, log in, and launch 1.8.9 once so it downloads everything.
+  3. Close Minecraft.
+  Don't skip this, the installer needs files Lunar makes the first time.
+
+
+STEP 2: UNZIP THE FOLDER
+  1. Double-click the zip. You get a folder called "lunar mac".
+  2. Put it anywhere (Desktop is fine).
+  3. Keep every file in it together. You should see:
+       Launch Lunar with Tree.command    installs Tree
+       Remove Tree.command               takes it out again
+       tree-lunar-0.13.0.jar             the client
+       weave-loader-1.4.1.jar            loads the client into Lunar
+       README.txt                        this file
+
+
+STEP 3: INSTALL
+  Double-click "Launch Lunar with Tree.command".
+
+  macOS will probably block it, because it was downloaded from the internet.
+  The most reliable way around that:
+
+  1. Open the Terminal app (press Cmd+Space, type Terminal, press Enter).
+  2. Type the word bash and then one space. Don't press Enter yet.
+  3. Drag "Launch Lunar with Tree.command" from the folder into the Terminal
+     window. Its location gets typed in for you.
+  4. Press Enter.
+
+  Or without Terminal: after the block message, click Done, open
+  System Settings > Privacy & Security, scroll down, click "Open Anyway" next
+  to the file's name, and double-click the file again.
+
+  If macOS asks these, say yes to both:
+    "Terminal would like to access files in your Desktop/Downloads folder"
+       It has to read the files in this folder.
+    "Terminal wants access to control Lunar Client"
+       It has to close Lunar before changing its settings.
+
+  It closes Lunar, installs Tree and opens Lunar again.
+  It worked if the window says "Done, installed tree-lunar-...".
+  You can close the Terminal window after that.
+
+
+STEP 4: PLAY
+  1. In Lunar, pick 1.8.9 and launch it. The first launch can take longer.
+  2. Join a world or server.
+  3. Press RIGHT SHIFT to open the Tree menu. Typing /tree in chat works too.
+  4. In the menu, left-click a module to turn it on and right-click it for
+     its settings.
+
+  You only install once. From now on, open Lunar like normal and Tree loads
+  with 1.8.9.
+
+
+UPDATING
+  Close Minecraft, unzip the new folder and do step 3 again with it.
+  Your settings and configs stay.
+
+
+REMOVING TREE
+  Run "Remove Tree.command" the same way as in step 3.
+  It takes out Tree and leaves the rest of your Lunar settings alone.
+
+
+IF SOMETHING GOES WRONG
+
+  "Permission denied", or "you do not have appropriate access privileges"
+      Use the Terminal way in step 3. It doesn't need the permission.
+
+  "Not installed: ..."
+      The rest of the line says what's missing. Fix that and run it again.
+
+  Right Shift does nothing
+      - Check that you launched 1.8.9 and not another version.
+      - You have to be in a world, not on the title screen.
+      - Close Minecraft and Lunar, then do step 3 again.
+
+  Lunar opens but the game crashes or never starts
+      Run "Remove Tree.command" and launch again. If the game works without
+      Tree, send the log to whoever gave you this. In Finder press
+      Cmd+Shift+G, paste this and press Enter:
+          ~/.lunarclient/profiles/1.8/logs
+      The file is called latest.log.
+
+Playing with a client like this can get your account banned on servers.
+Use it at your own risk.

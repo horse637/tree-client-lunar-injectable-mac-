@@ -1,0 +1,98 @@
+TREE CLIENT FOR LUNAR (WINDOWS)
+===============================
+
+What you need
+  - Windows 10 or 11 with Lunar Client installed.
+  - A Minecraft account that's already logged in to Lunar.
+  - Nothing else. You don't need Forge or Java.
+
+Tree only works on version 1.8.9.
+
+
+STEP 1: GET LUNAR READY
+  1. If you don't have Lunar, get it from lunarclient.com and install it.
+  2. Open Lunar, log in, and launch 1.8.9 once so it downloads everything.
+  3. Close Minecraft.
+  Don't skip this, the installer needs files Lunar makes the first time.
+
+
+STEP 2: UNZIP THE FOLDER
+  1. Right-click the zip and pick "Extract All...", then click Extract.
+     Don't run anything from inside the zip, it won't find the other files.
+  2. Open the extracted "lunar windows" folder.
+  3. Keep every file in it together. You should see:
+       Launch Lunar with Tree.bat    installs Tree
+       Remove Tree.bat               takes it out again
+       install-windows.ps1           used by the first .bat
+       remove-windows.ps1            used by the second .bat
+       tree-lunar-0.13.0.jar         the client
+       weave-loader-1.4.1.jar        loads the client into Lunar
+       README.txt                    this file
+     Windows may hide the endings (.bat, .jar), that's fine.
+
+
+STEP 3: INSTALL
+  1. Close Minecraft if it's open.
+  2. Double-click "Launch Lunar with Tree.bat".
+     Not the .ps1 files, those open in Notepad.
+  3. If a blue box says "Windows protected your PC", click "More info" and
+     then "Run anyway". It shows up because the file came from the internet.
+     If it says "Open File - Security Warning", click Run.
+  4. A black window opens. It closes Lunar, installs Tree and opens Lunar.
+  5. It worked if the window says "Done, installed tree-lunar-...".
+     Press any key to close it.
+
+  You don't have to run it as administrator.
+  If it says "Open Lunar Client yourself", Tree is installed. Lunar is just in
+  a folder the installer didn't look in, so open it like you always do.
+
+
+STEP 4: PLAY
+  1. In Lunar, pick 1.8.9 and launch it. The first launch can take longer.
+  2. Join a world or server.
+  3. Press RIGHT SHIFT to open the Tree menu. Typing /tree in chat works too.
+  4. In the menu, left-click a module to turn it on and right-click it for
+     its settings.
+
+  You only install once. From now on, open Lunar like normal and Tree loads
+  with 1.8.9.
+
+
+UPDATING
+  Close Minecraft, extract the new folder and do step 3 again with it.
+  Your settings and configs stay.
+
+
+REMOVING TREE
+  Double-click "Remove Tree.bat".
+  It takes out Tree and leaves the rest of your Lunar settings alone.
+
+
+IF SOMETHING GOES WRONG
+
+  "Not installed: Lunar Client hasn't been set up on this PC yet"
+      Do step 1, then run the .bat again.
+
+  "Not installed: Put weave-loader-... next to this script"
+      You ran it from inside the zip, or files are missing. Do step 2 again.
+
+  "Not installed: ... being used by another process"
+      Minecraft is still running. Close it (check Task Manager for "javaw")
+      and run the .bat again.
+
+  Right Shift does nothing
+      - Check that you launched 1.8.9 and not another version.
+      - You have to be in a world, not on the title screen.
+      - Close Minecraft and Lunar, then do step 3 again.
+      - If Windows asks about Sticky Keys, you held Shift too long or pressed
+        it five times. Click No.
+
+  Lunar opens but the game crashes or never starts
+      Run "Remove Tree.bat" and launch again. If the game works without Tree,
+      send the log to whoever gave you this. Press Windows+R, paste this and
+      press Enter:
+          %USERPROFILE%\.lunarclient\profiles\1.8\logs
+      The file is called latest.log.
+
+Playing with a client like this can get your account banned on servers.
+Use it at your own risk.
