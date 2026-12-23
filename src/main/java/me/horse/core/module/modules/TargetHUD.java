@@ -1,5 +1,6 @@
 package me.horse.core.module.modules;
 
+import me.horse.port.bridge.EngineState;
 import java.awt.Color;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -71,6 +72,8 @@ public class TargetHUD extends Module {
         if (killAura.isEnabled() && killAura.isAttackAllowed() && TeamUtil.isEntityLoaded(killAura.getTarget())) {
             return killAura.getTarget();
         }
+        EntityLivingBase aura = EngineState.auraTarget();
+        if (TeamUtil.isEntityLoaded(aura)) return aura;
         if (!this.kaOnly.getValue() && !this.lastAttackTimer.hasTimeElapsed(1500L) && TeamUtil.isEntityLoaded(this.lastAttackedTarget)) {
             return this.lastAttackedTarget;
         }

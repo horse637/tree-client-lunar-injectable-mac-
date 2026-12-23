@@ -12,7 +12,7 @@ public class ColorSetting extends Setting<Integer> {
     }
 
     public int getRgb() {
-        return value;
+        return get();
     }
 
     public int[] getPresets() {
@@ -21,7 +21,7 @@ public class ColorSetting extends Setting<Integer> {
 
     @Override
     public JsonElement toJson() {
-        return new JsonPrimitive(String.format("#%06X", value & 0xFFFFFF));
+        return new JsonPrimitive(String.format("#%06X", get() & 0xFFFFFF));
     }
 
     @Override

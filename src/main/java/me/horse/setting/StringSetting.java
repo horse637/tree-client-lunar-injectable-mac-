@@ -10,7 +10,7 @@ public class StringSetting extends Setting<String> {
 
     @Override
     public JsonElement toJson() {
-        return new JsonPrimitive(value);
+        return new JsonPrimitive(get());
     }
 
     @Override

@@ -9,16 +9,16 @@ public class BooleanSetting extends Setting<Boolean> {
     }
 
     public boolean isEnabled() {
-        return value;
+        return get();
     }
 
     public void toggle() {
-        set(!value);
+        set(!get());
     }
 
     @Override
     public JsonElement toJson() {
-        return new JsonPrimitive(value);
+        return new JsonPrimitive(get());
     }
 
     @Override

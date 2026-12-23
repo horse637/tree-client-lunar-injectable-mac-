@@ -1,5 +1,6 @@
 package me.horse.core.module.modules;
 
+import me.horse.port.bridge.EngineState;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -116,6 +117,8 @@ public class AimAssist extends Module {
                 return target;
             }
         }
+        EntityLivingBase aura = EngineState.auraTarget();
+        if (aura != null && this.isValidTarget(aura)) return aura;
         Comparator<EntityPlayer> order;
         switch (this.sortBy.getValue()) {
             case 1:
@@ -225,7 +228,7 @@ public class AimAssist extends Module {
     public void onKey(KeyEvent event) {
         if (event.getKey() == mc.gameSettings.keyBindAttack.getKeyCode()) {
             AutoClicker autoClicker = (AutoClicker) Core.moduleManager.modules.get(AutoClicker.class);
-            if (!autoClicker.isEnabled()) {
+            if (!autoClicker.isEnabled() && !EngineState.autoClicking()) {
                 this.clickTimer.reset();
             }
         }

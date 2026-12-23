@@ -1,5 +1,6 @@
 package me.horse.config;
 
+import me.horse.port.bridge.PortModule;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -48,9 +49,10 @@ public final class ConfigManager {
             entry.addProperty("hidden", module.isHidden());
 
             JsonObject settings = new JsonObject();
-            module.getSettings().forEach(s -> settings.add(s.getName(), s.toJson()));
+            module.getSettings().forEach(s -> settings.add(s.getId(), s.toJson()));
             entry.add("settings", settings);
 
+            if (module instanceof PortModule) entry.addProperty("engine", true);
             root.add(module.getName(), entry);
         }
 
@@ -90,10 +92,11 @@ public final class ConfigManager {
             if (entry.has("key")) module.setKey(entry.get("key").getAsInt());
             if (entry.has("hidden")) module.setHidden(entry.get("hidden").getAsBoolean());
 
-            if (entry.has("settings")) {
+            // configs from before the engine use the same names for different settings
+            if (entry.has("settings") && (!(module instanceof PortModule) || entry.has("engine"))) {
                 JsonObject settings = entry.getAsJsonObject("settings");
                 for (Setting<?> setting : module.getSettings()) {
-                    JsonElement value = settings.get(setting.getName());
+                    JsonElement value = settings.get(setting.getId());
                     if (value == null) continue;
                     try {
                         setting.fromJson(value);
@@ -124,8 +127,11 @@ public final class ConfigManager {
             }
         }
         JsonObject source;
-        try (Reader reader = new java.io.InputStreamReader(ConfigManager.class.getResourceAsStream(resource), StandardCharsets.UTF_8)) {
+        JsonObject engine;
+        try (Reader reader = new java.io.InputStreamReader(ConfigManager.class.getResourceAsStream(resource), StandardCharsets.UTF_8);
+             Reader extra = new java.io.InputStreamReader(ConfigManager.class.getResourceAsStream(resource.replace(".json", "-engine.json")), StandardCharsets.UTF_8)) {
             source = new JsonParser().parse(reader).getAsJsonObject();
+            engine = new JsonParser().parse(extra).getAsJsonObject();
         } catch (Exception e) {
             Tree.LOGGER.error("Failed to read preset {}", resource, e);
             return;
@@ -153,6 +159,10 @@ public final class ConfigManager {
                 root.add(module.getName(), entry);
                 continue;
             }
+            if (module instanceof PortModule) {
+                root.add(module.getName(), engine.has(module.getName()) ? engine.get(module.getName()) : entry);
+                continue;
+            }
             if (theirs == null) {
                 // not in their config, so off like it would be there
                 if (!key.equals("hud")) entry.addProperty("enabled", false);
@@ -160,6 +170,13 @@ public final class ConfigManager {
                 continue;
             }
             if (theirs.has("enabled")) entry.addProperty("enabled", theirs.get("enabled").getAsBoolean());
+            // theirs is armed by its own key, ours is looking around whenever it's on
+            if (key.equals("freelook")) {
+                entry.addProperty("enabled", false);
+                entry.addProperty("key", theirs.getAsJsonObject("settings").get("Key").getAsInt());
+                root.add(module.getName(), entry);
+                continue;
+            }
             if (theirs.has("key")) entry.addProperty("key", theirs.get("key").getAsInt());
             if (theirs.has("hud")) entry.addProperty("hidden", !theirs.get("hud").getAsBoolean());
             JsonObject settings = new JsonObject();
@@ -168,7 +185,7 @@ public final class ConfigManager {
             values.entrySet().forEach(e -> valueByName.put(norm(e.getKey()), e.getValue()));
             for (Setting<?> setting : module.getSettings()) {
                 JsonElement converted = convert(setting, valueByName);
-                if (converted != null) settings.add(setting.getName(), converted);
+                if (converted != null) settings.add(setting.getId(), converted);
             }
             entry.add("settings", settings);
             root.add(module.getName(), entry);

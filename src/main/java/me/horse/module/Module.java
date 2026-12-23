@@ -1,5 +1,6 @@
 package me.horse.module;
 
+import me.horse.setting.Bindable;
 import me.horse.Tree;
 import me.horse.setting.Setting;
 import me.horse.util.MC;
@@ -9,7 +10,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-public abstract class Module implements MC {
+public abstract class Module implements MC, Bindable {
     private final String name;
     private final String description;
     private final Category category;

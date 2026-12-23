@@ -16,7 +16,7 @@ import java.io.File;
 public final class Tree {
     public static final String MOD_ID = "tree";
     public static final String NAME = "Tree";
-    public static final String VERSION = "0.12.0";
+    public static final String VERSION = "0.13.0";
     public static final Logger LOGGER = LogManager.getLogger(NAME);
 
     private static Tree instance;
@@ -40,8 +40,7 @@ public final class Tree {
         eventBus.subscribe(Projection.INSTANCE);
         configManager = new ConfigManager(new File(Minecraft.getMinecraft().mcDataDir, MOD_ID), moduleManager);
 
-        // engine stays off until its modules are worth turning on one at a time
-        // startEngine();
+        startEngine();
         moduleManager.init();
         configManager.installPreset("blatant", "/tree/presets/blatant.json");
         configManager.load(ConfigManager.DEFAULT_PROFILE);
@@ -56,6 +55,7 @@ public final class Tree {
     private void startEngine() {
         try {
             new me.horse.port.Engine();
+            me.horse.port.util.ScreenUtil.clientScreen = me.horse.ui.TreeScreen::isMenuOpen;
         } catch (Throwable t) {
             // engine hooks stay off if it can't start, the rest of the client still works
             me.horse.port.Engine.INSTANCE = null;

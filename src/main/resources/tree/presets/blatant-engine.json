@@ -1,0 +1,316 @@
+{
+  "KillAura": {
+    "enabled": false,
+    "key": 18,
+    "engine": true,
+    "settings": {
+      "Mode": "Switch",
+      "Priority": "Health",
+      "CPS (min)": 13.0,
+      "CPS (max)": 17.0,
+      "Range Field of view": 180.0,
+      "Range Swing Range": 4.5,
+      "Range Rotate": 4.5,
+      "Targets Passive": true,
+      "Targets Hostile": true,
+      "Switch delay": 150.0
+    }
+  },
+  "Velocity": {
+    "enabled": true,
+    "key": 0,
+    "engine": true,
+    "settings": {
+      "Normal Horizontal": 100.0,
+      "Normal Vertical": 100.0,
+      "Explosion Horizontal": 100.0,
+      "Explosion Vertical": 100.0,
+      "Addons Jump reset Enabled": true
+    }
+  },
+  "AutoClicker": {
+    "enabled": true,
+    "key": 0,
+    "engine": true,
+    "settings": {
+      "CPS (min)": 14.0,
+      "CPS (max)": 18.0,
+      "Disable on No weapon": false
+    }
+  },
+  "AntiBot": {
+    "enabled": true,
+    "key": 0,
+    "engine": true,
+    "settings": {}
+  },
+  "NoClickDelay": {
+    "enabled": true,
+    "key": 0,
+    "engine": true,
+    "settings": {}
+  },
+  "NoJumpDelay": {
+    "enabled": true,
+    "key": 0,
+    "engine": true,
+    "settings": {}
+  },
+  "MovementFix": {
+    "enabled": true,
+    "key": 0,
+    "engine": true,
+    "settings": {}
+  },
+  "AntiDebuff": {
+    "enabled": true,
+    "key": 0,
+    "engine": true,
+    "settings": {}
+  },
+  "AntiCheat": {
+    "enabled": true,
+    "key": 0,
+    "engine": true,
+    "settings": {}
+  },
+  "Sprint": {
+    "enabled": true,
+    "key": 0,
+    "engine": true,
+    "settings": {}
+  },
+  "BackTrack": {
+    "enabled": true,
+    "key": 0,
+    "engine": true,
+    "settings": {
+      "Maximum time": 100.0,
+      "Range Maximum": 5.0,
+      "Render Real position": false
+    }
+  },
+  "FastPlace": {
+    "enabled": true,
+    "key": 0,
+    "engine": true,
+    "settings": {
+      "Activation delay": 0.0
+    }
+  },
+  "FastUse": {
+    "enabled": true,
+    "key": 0,
+    "engine": true,
+    "settings": {
+      "Block breaking Max hit delay": 1.0,
+      "Block breaking Multiplier": 1.4,
+      "Automation Auto tool": false
+    }
+  },
+  "SafeWalk": {
+    "enabled": true,
+    "key": 0,
+    "engine": true,
+    "settings": {
+      "Eagle Enabled": true,
+      "Eagle Un-sneak delay": 1.0
+    }
+  },
+  "Builder": {
+    "enabled": true,
+    "key": 0,
+    "engine": true,
+    "settings": {
+      "Bed Defense Bind": 41,
+      "Block In Bind": 44,
+      "Block In Hold": false
+    }
+  },
+  "Scaffold": {
+    "enabled": false,
+    "key": 38,
+    "engine": true,
+    "settings": {
+      "Addons No ascend Enabled": true
+    }
+  },
+  "Displacement": {
+    "enabled": false,
+    "key": 17,
+    "engine": true,
+    "settings": {
+      "Requirements Knockback item": false,
+      "Cooldown": 4.0
+    }
+  },
+  "AutoBlock": {
+    "enabled": false,
+    "key": 18,
+    "engine": true,
+    "settings": {}
+  },
+  "MoreKnockback": {
+    "enabled": false,
+    "key": 18,
+    "engine": true,
+    "settings": {
+      "Delay": 100.0
+    }
+  },
+  "Stasis": {
+    "enabled": false,
+    "key": 19,
+    "engine": true,
+    "settings": {}
+  },
+  "HitSelect": {
+    "enabled": false,
+    "key": 0,
+    "engine": true,
+    "settings": {
+      "Pause duration": 150.0
+    }
+  },
+  "Criticals": {
+    "enabled": false
+  },
+  "LagBreak": {
+    "enabled": false
+  },
+  "AutoHeal": {
+    "enabled": false
+  },
+  "AntiFireball": {
+    "enabled": false
+  },
+  "Reach": {
+    "enabled": false
+  },
+  "Hitboxes": {
+    "enabled": false
+  },
+  "Regen": {
+    "enabled": false
+  },
+  "Inventory": {
+    "enabled": false
+  },
+  "AutoRespawn": {
+    "enabled": false
+  },
+  "GameSpeed": {
+    "enabled": false
+  },
+  "NoRotate": {
+    "enabled": false
+  },
+  "Blink": {
+    "enabled": false
+  },
+  "BlockSwap": {
+    "enabled": false
+  },
+  "NoFall": {
+    "enabled": false
+  },
+  "DropConfirm": {
+    "enabled": false
+  },
+  "Breaker": {
+    "enabled": false
+  },
+  "AutoPotion": {
+    "enabled": false
+  },
+  "AntiAim": {
+    "enabled": false
+  },
+  "KillEvent": {
+    "enabled": false
+  },
+  "GhostHand": {
+    "enabled": false
+  },
+  "InventoryMove": {
+    "enabled": false
+  },
+  "PearlAssist": {
+    "enabled": false
+  },
+  "NoSlowdown": {
+    "enabled": false
+  },
+  "SprintScaffold": {
+    "enabled": false
+  },
+  "Flight": {
+    "enabled": false
+  },
+  "Speed": {
+    "enabled": false
+  },
+  "Step": {
+    "enabled": false
+  },
+  "Terrain": {
+    "enabled": false
+  },
+  "LongJump": {
+    "enabled": false
+  },
+  "Jesus": {
+    "enabled": false
+  },
+  "AntiAFK": {
+    "enabled": false
+  },
+  "HighJump": {
+    "enabled": false
+  },
+  "DoubleJump": {
+    "enabled": false
+  },
+  "ChatFilter": {
+    "enabled": false
+  },
+  "Phase": {
+    "enabled": false
+  },
+  "Disabler": {
+    "enabled": false
+  },
+  "AntiSpleef": {
+    "enabled": false
+  },
+  "ClientSpoofer": {
+    "enabled": false
+  },
+  "PluginScanner": {
+    "enabled": false
+  },
+  "NoChatClose": {
+    "enabled": false
+  },
+  "AutoRewound": {
+    "enabled": false
+  },
+  "Incognito": {
+    "enabled": false
+  },
+  "KnockbackDelay": {
+    "enabled": false
+  },
+  "TargetStrafe": {
+    "enabled": false
+  },
+  "AntiVoid": {
+    "enabled": false
+  },
+  "TPAura": {
+    "enabled": false
+  },
+  "InboundBlink": {
+    "enabled": false
+  }
+}

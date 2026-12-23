@@ -107,7 +107,7 @@ public final class RotateOmniSprintMode extends OmniSprintMode {
         KeyBinding use = mc.gameSettings.keyBindUseItem;
         KeyBinding drop = mc.gameSettings.keyBindDrop;
         if (pick.pressed || pick.pressTime >= 1 || use.pressed || use.pressTime >= 1 || drop.pressed || drop.pressTime >= 1) return true;
-        if (AntiAFKModule.INSTANCE.isEnabled() || ScaffoldModule.INSTANCE.isEnabled()) return true;
+        if (AntiAFKModule.INSTANCE.isEnabled() || ScaffoldModule.anyEnabled()) return true;
         HypixelGameState state = Engine.gameStateTracker.state;
         if (state instanceof BedWarsGameState && state.lobby != null && !state.lobby) {
             if (!state.hasStartedFor(1000L)) return true;

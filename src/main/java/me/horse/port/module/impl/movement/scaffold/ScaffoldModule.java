@@ -132,6 +132,14 @@ public final class ScaffoldModule extends Module {
         this.notifyToggle = false;
     }
 
+    public static boolean placing() {
+        return INSTANCE.isEnabled() && INSTANCE.placeReady || SprintScaffoldModule.active();
+    }
+
+    public static boolean anyEnabled() {
+        return INSTANCE.isEnabled() || SprintScaffoldModule.INSTANCE.isEnabled();
+    }
+
     private void resetState() {
         this.placeReady = false;
         this.ticksSincePlace = 100;
@@ -982,6 +990,7 @@ public final class ScaffoldModule extends Module {
     @Override
     public void onEnable() {
         this.resetState();
+        if (SprintScaffoldModule.INSTANCE.isEnabled()) SprintScaffoldModule.INSTANCE.toggle(false);
         Vec2f preset = ServerTracker.INSTANCE.rotation;
         if (preset != null) {
             EntityPlayerSP player = mc.thePlayer;

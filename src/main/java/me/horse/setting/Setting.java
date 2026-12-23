@@ -10,6 +10,7 @@ public abstract class Setting<T> {
     protected T value;
     private BooleanSupplier visibility = () -> true;
     private String group;
+    private String id;
     private Runnable onChange;
 
     protected Setting(String name, T value) {
@@ -20,6 +21,15 @@ public abstract class Setting<T> {
 
     public String getName() {
         return name;
+    }
+
+    // key used in the config files, the name unless a module has two settings called the same
+    public String getId() {
+        return id == null ? name : id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
     }
 
     public T get() {

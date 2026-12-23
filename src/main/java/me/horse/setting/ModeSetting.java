@@ -22,13 +22,13 @@ public class ModeSetting extends Setting<String> {
     }
 
     public boolean is(String mode) {
-        return value.equalsIgnoreCase(mode);
+        return get().equalsIgnoreCase(mode);
     }
 
     public void cycle(boolean forward) {
         int size = modes.size();
-        int index = (modes.indexOf(value) + (forward ? 1 : size - 1)) % size;
-        super.set(modes.get(index));
+        int index = (modes.indexOf(get()) + (forward ? 1 : size - 1)) % size;
+        set(modes.get(index));
     }
 
     public List<String> getModes() {
@@ -37,7 +37,7 @@ public class ModeSetting extends Setting<String> {
 
     @Override
     public JsonElement toJson() {
-        return new JsonPrimitive(value);
+        return new JsonPrimitive(get());
     }
 
     @Override

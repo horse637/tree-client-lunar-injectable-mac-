@@ -16,6 +16,7 @@ import me.horse.port.module.impl.movement.MovementFixModule;
 import me.horse.port.module.impl.movement.NoJumpDelayModule;
 import me.horse.port.module.impl.movement.scaffold.RewoundScaffoldMode;
 import me.horse.port.module.impl.movement.scaffold.ScaffoldSettings;
+import me.horse.port.module.impl.movement.scaffold.SprintScaffoldModule;
 import me.horse.port.rotation.handler.RenderRotationTracker;
 import me.horse.port.rotation.handler.RotationHandler;
 import me.horse.port.util.MovementUtil;
@@ -31,6 +32,7 @@ public final class EntityPatch {
     private static boolean useCameraYaw() {
         return RotationHandler.INSTANCE.active
                 && (MovementFixModule.INSTANCE == null || !MovementFixModule.INSTANCE.isEnabled())
+                && !SprintScaffoldModule.active()
                 && !RenderRotationTracker.INSTANCE.disabled
                 && RenderRotationTracker.INSTANCE.rotation != null;
     }

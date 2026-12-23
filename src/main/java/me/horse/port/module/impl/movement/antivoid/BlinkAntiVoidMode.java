@@ -154,7 +154,7 @@ public final class BlinkAntiVoidMode extends AntiVoidMode {
         Simulation simulation = new Simulation();
         simulation.simulateTick(player, true);
         Vec3 position = player.getPositionVector();
-        boolean scaffold = ScaffoldModule.INSTANCE.isEnabled();
+        boolean scaffold = ScaffoldModule.anyEnabled();
         boolean voidBelow = module.isOverVoid(position);
         if (!voidBelow && !scaffold) voidBelow = module.isOverVoid(position.addVector(player.motionX, player.motionY, player.motionZ));
         if (!voidBelow && !scaffold) {

@@ -44,7 +44,7 @@ public final class FastPlaceModule extends Module {
         if (blocksOnly.isEnabled() && !WorldUtil.isPlaceableItem(stack)) return;
         if (mc.tree$cameraOverride != null) return;
         if (!legit.isEnabled()) { mc.rightClickDelayTimer = 0; return; }
-        if (Boolean.TRUE.equals(ScaffoldModule.INSTANCE.placeReady)) return;
+        if (ScaffoldModule.INSTANCE.placeReady || ScaffoldModule.placing()) return;
         var right = Engine.mouseClickHelper.right;
         if (right.disabled || !mc.gameSettings.keyBindUseItem.isKeyDown() || !blockHit
                 || stack == null || !(stack.getItem() instanceof ItemBlock)) return;

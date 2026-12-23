@@ -41,7 +41,7 @@ public class HypixelGameState extends AbstractGameState<HypixelGameState, Hypixe
 
     static {
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(
-                mc.mcDefaultResourcePack.getInputStream(new ResourceLocation("tree", "data/maps.json")),
+                HypixelGameState.class.getResourceAsStream("/assets/tree/data/maps.json"),
                 StandardCharsets.UTF_8))) {
             maps = new JsonParser().parse(reader).getAsJsonObject();
         } catch (Exception exception) {

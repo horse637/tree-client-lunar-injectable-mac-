@@ -1,5 +1,6 @@
 package me.horse.ui;
 
+import net.minecraft.client.Minecraft;
 import me.horse.Tree;
 import me.horse.module.Category;
 import me.horse.module.Module;
@@ -30,6 +31,8 @@ public abstract class TreeScreen extends GuiScreen {
     protected abstract boolean isStyle(ClickGuiModule gui);
 
     protected abstract void render(float mx, float my);
+
+    private static long typedAt;
 
     protected abstract void mouseDown(float mx, float my, int button);
 
@@ -109,7 +112,9 @@ public abstract class TreeScreen extends GuiScreen {
         float y = (mc.displayHeight - Mouse.getEventY() - 1) / scale;
         int button = Mouse.getEventButton();
         if (button >= 0) {
-            if (Mouse.getEventButtonState()) mouseDown(x, y, button);
+            if (Mouse.getEventButtonState()) {
+                if (!KeyBinder.handleMouse(button)) mouseDown(x, y, button);
+            }
             else mouseUp(x, y, button);
         }
         int wheel = Mouse.getEventDWheel();
@@ -118,8 +123,17 @@ public abstract class TreeScreen extends GuiScreen {
 
     @Override
     public void keyTyped(char c, int key) {
-        if (closing || KeyBinder.handle(key) || key(c, key)) return;
+        if (closing) return;
+        if (KeyBinder.handle(key) || key(c, key)) {
+            typedAt = System.currentTimeMillis();
+            return;
+        }
         if (key == Keyboard.KEY_ESCAPE || key == gui.getKey()) close();
+    }
+
+    // typing or binding a key doesn't count, so inventory move can't walk or toggle things with it
+    public static boolean isMenuOpen() {
+        return Minecraft.getMinecraft().currentScreen instanceof TreeScreen && System.currentTimeMillis() - typedAt > 600;
     }
 
     protected void close() {
@@ -130,7 +144,7 @@ public abstract class TreeScreen extends GuiScreen {
 
     protected static List<Module> modules(Category category) {
         return Tree.get().getModuleManager().getByCategory(category).stream()
-                .filter(m -> !(m instanceof ClickGuiModule))
+                .filter(m -> !(m instanceof ClickGuiModule) && Tree.get().getModuleManager().isShown(m))
                 .collect(Collectors.toList());
     }
 

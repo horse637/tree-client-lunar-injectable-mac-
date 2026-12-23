@@ -210,7 +210,7 @@ public final class KillAuraModule extends Module {
         if (active && settings.disableOnNoWeapon.isEnabled() && !WorldUtil.isHoldingWeapon()) active = false;
         if (active && settings.disableOnBreakingBlock.isEnabled() && WorldUtil.isLookingAtBlock(true)
                 && !BreakerModule.INSTANCE.isBreakingOnRewound()) active = false;
-        if (active && ScaffoldModule.INSTANCE.isEnabled() && Boolean.TRUE.equals(ScaffoldModule.INSTANCE.placeReady)) active = false;
+        if (active && ScaffoldModule.placing()) active = false;
         if (active) active = GameStateUtil.isActive();
         if (!active) { targetSelector.attackTarget = null; targetSelector.rotationTarget = null; return; }
         targetSelector.update(yawSamples);

@@ -66,17 +66,30 @@ public final class Hooks {
 
     // lunar rewrote the input loop, so keys are polled instead of hooked
     private static final boolean[] down = new boolean[Keyboard.KEYBOARD_SIZE];
+    private static final boolean[] buttons = new boolean[8];
 
     public static void pollKeys() {
         if (!Tree.ready()) return;
         boolean ingame = mc.currentScreen == null;
         for (int key = 1; key < down.length; key++) {
             boolean now = Keyboard.isKeyDown(key);
-            if (now && !down[key] && ingame && PlayerPatch.on()) EventBus.post(new KeyBindingUpdateEvent(key));
+            if (now != down[key] && ingame && PlayerPatch.on()) {
+                if (now) EventBus.post(new KeyBindingUpdateEvent(key));
+                else me.horse.port.Engine.INSTANCE.bindManager.dispatchKey(new me.horse.port.bind.KeyboardKey(key));
+            }
             if (now && !down[key] && ingame && !Tree.get().getEventBus().post(new KeyEvent(key)).isCancelled()) {
                 Tree.get().getModuleManager().onKey(key);
             }
             down[key] = now;
+        }
+        for (int button = 0; button < buttons.length; button++) {
+            boolean now = org.lwjgl.input.Mouse.isButtonDown(button);
+            if (now != buttons[button] && ingame) {
+                if (PlayerPatch.on()) EventBus.post(new me.horse.port.event.MouseButtonInputEvent(button, now));
+                // side and middle buttons can be binds too, stored like minecraft does (button - 100)
+                if (now && button > 1) Tree.get().getModuleManager().onKey(button - 100);
+            }
+            buttons[button] = now;
         }
     }
 

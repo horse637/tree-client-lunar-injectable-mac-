@@ -1,20 +1,20 @@
 package me.horse.ui;
 
-import me.horse.module.Module;
+import me.horse.setting.Bindable;
 import org.lwjgl.input.Keyboard;
 
 public final class KeyBinder {
-    private static Module target;
+    private static Bindable target;
 
     private KeyBinder() {
     }
 
-    public static void toggle(Module module) {
-        target = target == module ? null : module;
+    public static void toggle(Bindable bindable) {
+        target = target == bindable ? null : bindable;
     }
 
-    public static boolean isBinding(Module module) {
-        return target == module;
+    public static boolean isBinding(Bindable bindable) {
+        return target == bindable;
     }
 
     public static void cancel() {
@@ -33,7 +33,16 @@ public final class KeyBinder {
         return true;
     }
 
+    // middle and side buttons bind, left and right still click
+    public static boolean handleMouse(int button) {
+        if (target == null || button < 2) return false;
+        target.setKey(button - 100);
+        target = null;
+        return true;
+    }
+
     public static String name(int key) {
+        if (key < 0) return key == -98 ? "Middle" : "Mouse " + (key + 101);
         if (key == Keyboard.KEY_NONE) return "None";
         String name = Keyboard.getKeyName(key);
         if (name == null) return "#" + key;

@@ -54,6 +54,7 @@ public final class ModuleManager extends Manager<Module> {
         add(new me.horse.port.module.impl.movement.PearlAssistModule());
         add(new me.horse.port.module.impl.movement.noslowdown.NoSlowdownModule());
         add(new me.horse.port.module.impl.movement.scaffold.ScaffoldModule());
+        add(new me.horse.port.module.impl.movement.scaffold.SprintScaffoldModule());
         add(new me.horse.port.module.impl.movement.flight.FlightModule());
         add(new me.horse.port.module.impl.movement.speed.SpeedModule());
         add(new me.horse.port.module.impl.movement.sprint.SprintModule());
@@ -82,6 +83,7 @@ public final class ModuleManager extends Manager<Module> {
         add(new me.horse.port.module.impl.combat.targetstrafe.TargetStrafeModule());
         add(new me.horse.port.module.impl.movement.antivoid.AntiVoidModule());
         add(new me.horse.port.module.impl.combat.TPAuraModule());
+        add(new me.horse.port.module.impl.player.InboundBlinkModule());
         for (Module module : view) byClass.put(module.getClass(), module);
         Arrays.stream(Category.values()).forEach(category -> {
             populateCategory(category);

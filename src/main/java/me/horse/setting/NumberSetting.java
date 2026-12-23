@@ -31,7 +31,7 @@ public class NumberSetting extends Setting<Double> {
     }
 
     public String format() {
-        return format(value, step) + unit;
+        return format(get(), step) + unit;
     }
 
     public static String format(double value, double step) {
@@ -40,15 +40,15 @@ public class NumberSetting extends Setting<Double> {
     }
 
     public double getDouble() {
-        return value;
+        return get();
     }
 
     public float getFloat() {
-        return value.floatValue();
+        return get().floatValue();
     }
 
     public int getInt() {
-        return value.intValue();
+        return get().intValue();
     }
 
     public double getMin() {
@@ -65,7 +65,7 @@ public class NumberSetting extends Setting<Double> {
 
     @Override
     public JsonElement toJson() {
-        return new JsonPrimitive(value);
+        return new JsonPrimitive(get());
     }
 
     @Override

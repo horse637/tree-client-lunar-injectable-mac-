@@ -1,5 +1,8 @@
 package me.horse.ui.widget;
 
+import java.util.function.BooleanSupplier;
+import me.horse.setting.Bindable;
+import me.horse.setting.KeySetting;
 import me.horse.module.Module;
 import me.horse.ui.KeyBinder;
 import me.horse.ui.Theme;
@@ -10,7 +13,8 @@ import me.horse.ui.render.Ui;
 import org.lwjgl.input.Keyboard;
 
 public final class BindWidget extends Widget {
-    private final Module module;
+    private final Bindable bindable;
+    private final BooleanSupplier visible;
     private final String label;
 
     public static final float CHIP_H = 13;
@@ -20,8 +24,22 @@ public final class BindWidget extends Widget {
     }
 
     public BindWidget(Module module, String label) {
-        this.module = module;
+        this(module, label, () -> true);
+    }
+
+    public BindWidget(KeySetting setting) {
+        this(setting, setting.getName(), setting::isVisible);
+    }
+
+    private BindWidget(Bindable bindable, String label, BooleanSupplier visible) {
+        this.bindable = bindable;
         this.label = label;
+        this.visible = visible;
+    }
+
+    @Override
+    public boolean isVisible() {
+        return visible.getAsBoolean();
     }
 
     @Override
@@ -32,11 +50,11 @@ public final class BindWidget extends Widget {
     @Override
     public void render(float mx, float my) {
         Fonts.regular(8.5f).drawMid(label, x, y + 7.5f, Theme.SUB);
-        chip(module, x + width, y + 1, mx, my);
+        chip(bindable, x + width, y + 1, mx, my);
     }
 
     // shared with the window rows. returns the chip width
-    public static float chip(Module module, float right, float y, float mx, float my) {
+    public static float chip(Bindable module, float right, float y, float mx, float my) {
         boolean binding = KeyBinder.isBinding(module);
         boolean none = module.getKey() == Keyboard.KEY_NONE;
         String text = binding ? "Press a key" : none ? "None" : KeyBinder.name(module.getKey());
@@ -50,7 +68,7 @@ public final class BindWidget extends Widget {
         return w;
     }
 
-    public static float chipWidth(Module module) {
+    public static float chipWidth(Bindable module) {
         boolean none = module.getKey() == Keyboard.KEY_NONE;
         String text = KeyBinder.isBinding(module) ? "Press a key" : none ? "None" : KeyBinder.name(module.getKey());
         return Fonts.medium(7.5f).width(text) + 10;
@@ -58,9 +76,9 @@ public final class BindWidget extends Widget {
 
     @Override
     public boolean mouseDown(float mx, float my, int button) {
-        float w = chipWidth(module);
+        float w = chipWidth(bindable);
         if (button == 0 && Ui.inside(mx, my, x + width - w, y + 1, w, CHIP_H)) {
-            KeyBinder.toggle(module);
+            KeyBinder.toggle(bindable);
             return true;
         }
         return false;

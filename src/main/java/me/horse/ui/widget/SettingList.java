@@ -1,5 +1,6 @@
 package me.horse.ui.widget;
 
+import me.horse.setting.KeySetting;
 import me.horse.module.Module;
 import me.horse.setting.BooleanSetting;
 import me.horse.setting.ColorSetting;
@@ -48,6 +49,7 @@ public final class SettingList {
         if (setting instanceof ModeSetting) return new ModeWidget((ModeSetting) setting);
         if (setting instanceof ColorSetting) return new ColorWidget((ColorSetting) setting);
         if (setting instanceof StringSetting) return new TextWidget((StringSetting) setting);
+        if (setting instanceof KeySetting) return new BindWidget((KeySetting) setting);
         return null;
     }
 

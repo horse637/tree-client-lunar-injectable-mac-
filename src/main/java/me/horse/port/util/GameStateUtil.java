@@ -19,11 +19,11 @@ import me.horse.port.game.player.InventoryStateTracker;
 
 public final class GameStateUtil implements MinecraftInstance {
     public static boolean isActiveUnlessPlacing() {
-        if (ScaffoldModule.INSTANCE.isEnabled() && ScaffoldModule.INSTANCE.placeReady) return false;
+        if (ScaffoldModule.placing()) return false;
         return isActive();
     }
     public static boolean isActiveUnlessScaffolding() {
-        if (ScaffoldModule.INSTANCE.isEnabled() && ScaffoldModule.INSTANCE.placeReady) return false;
+        if (ScaffoldModule.placing()) return false;
         return isActive();
     }
     public static boolean isActive() {

@@ -203,7 +203,7 @@ public final class SafeWalkModule extends Module {
     public boolean isEagleActive() { return eagleEnabled.isEnabled() || MovementFixModule.INSTANCE.isEnabled(); }
 
     public boolean isActive() {
-        if (!isEnabled() || ScaffoldModule.INSTANCE.isEnabled()) return false;
+        if (!isEnabled() || ScaffoldModule.anyEnabled()) return false;
         var blocker = ServerTracker.INSTANCE.serverState;
         if (blocker != null && blocker.antiCheatModel != null
                 && blocker.antiCheatModel.serverType == ServerType.HYPIXEL) {

@@ -1,28 +1,49 @@
 package me.horse.port.bridge;
 
+import java.awt.Color;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.BooleanSupplier;
 import me.horse.module.Category;
 import me.horse.module.Module;
+import me.horse.port.bind.Bind;
+import me.horse.port.bind.BindKey;
+import me.horse.port.bind.KeyboardKey;
+import me.horse.port.bind.MouseKey;
 import me.horse.port.setting.BooleanSetting;
+import me.horse.port.setting.ColorSetting;
 import me.horse.port.setting.ExpandSetting;
+import me.horse.port.setting.HotbarSetting;
+import me.horse.port.setting.KeybindSetting;
 import me.horse.port.setting.ModeOption;
 import me.horse.port.setting.ModeSetting;
 import me.horse.port.setting.NumberSetting;
 import me.horse.port.setting.Setting;
+import me.horse.port.setting.StringSetting;
+import net.minecraft.item.ItemStack;
 
 // shows one engine module in our gui/config, settings write straight through
-public final class PortModule extends Module {
+public class PortModule extends Module {
+    private static final String[] HOTBAR = {"Sword", "Pickaxe", "Axe", "Shovel", "Rod", "Bow", "Pearl", "Stone", "Planks",
+            "Diamond", "Saddle", "Dye", "Map", "String", "Food", "Water bucket"};
+    private static final Set<String> MODE_WORDS = new HashSet<>(Arrays.asList("vanilla", "custom", "swap", "ncp", "rewound", "hypixel"));
+
     public final me.horse.port.module.Module port;
+    private final Set<String> ids = new HashSet<>();
 
     public PortModule(me.horse.port.module.Module port) {
-        super(name(port), port.getDescription() == null ? "" : port.getDescription(), category(port), 0, false, false);
-        this.port = port;
-        for (Setting<?> s : port.getSettings()) add(s, null);
+        this(port, port.getName().replace(" ", ""), port.getDescription() == null ? "" : port.getDescription());
     }
 
-    static String name(me.horse.port.module.Module port) {
-        return port.getName().replace(" ", "");
+    public PortModule(me.horse.port.module.Module port, String name, String description) {
+        super(name, description, category(port), 0, port.isEnabled(), port.isEnabled());
+        this.port = port;
+        for (Setting<?> s : port.getSettings()) add(s, null, () -> true);
     }
 
     private static Category category(me.horse.port.module.Module port) {
@@ -36,45 +57,149 @@ public final class PortModule extends Module {
         }
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private void add(Setting<?> s, String group) {
-        me.horse.setting.Setting<?> out = null;
-        if (s instanceof ExpandSetting) {
-            String g = group == null ? s.getDisplayName() : group + " " + s.getDisplayName();
-            for (Setting<?> child : new ArrayList<>(((ExpandSetting) s).getSettings())) add(child, g);
-            return;
+    // some settings only have an internal name like "ncpJumpTicks"
+    private static String pretty(String name) {
+        if (!name.matches("[a-z]+[A-Z0-9]\\w*")) return name;
+        List<String> words = new ArrayList<>(Arrays.asList(name.replaceAll("\\d+$", "").split("(?=[A-Z])")));
+        if (words.size() > 1 && MODE_WORDS.contains(words.get(0))) words.remove(0);
+        String joined = String.join(" ", words).toLowerCase();
+        return Character.toUpperCase(joined.charAt(0)) + joined.substring(1);
+    }
+
+    private void add(Setting<?> s, String group, BooleanSupplier parent) {
+        BooleanSupplier visible = () -> parent.getAsBoolean() && !s.isHidden();
+        String name = pretty(s.getDisplayName());
+        if (s instanceof ExpandSetting expand) {
+            String g = group == null ? name : group + " " + name;
+            for (Setting<?> child : new ArrayList<>(expand.getSettings())) add(child, g, visible);
+        } else if (s instanceof HotbarSetting hotbar) {
+            for (int i = 0; i < 9; i++) show(slot(hotbar, i), group, visible);
+        } else {
+            me.horse.setting.Setting<?> out = wrap(s, name);
+            if (out != null) show(out, group, visible);
         }
-        if (s instanceof BooleanSetting) {
-            BooleanSetting b = (BooleanSetting) s;
-            out = new me.horse.setting.BooleanSetting(b.getDisplayName(), b.isEnabled()) {
-                @Override public Boolean get() { return b.isEnabled(); }
+    }
+
+    private void show(me.horse.setting.Setting<?> out, String group, BooleanSupplier visible) {
+        out.visibleWhen(visible);
+        if (group != null) out.setGroup(group);
+        String id = group == null ? out.getName() : group + " " + out.getName();
+        for (int n = 2; !ids.add(id); n++) id = out.getName() + " " + n;
+        out.setId(id);
+        register(out);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static me.horse.setting.Setting<?> wrap(Setting<?> s, String name) {
+        if (s instanceof BooleanSetting b) {
+            return new me.horse.setting.BooleanSetting(name, b.getValue()) {
+                @Override public Boolean get() { return b.getValue(); }
                 @Override public void set(Boolean v) { super.set(v); b.setValue(v); }
             };
-        } else if (s instanceof NumberSetting) {
-            NumberSetting n = (NumberSetting) s;
-            out = new me.horse.setting.NumberSetting(n.getDisplayName(), n.getDouble(), n.getMin().doubleValue(), n.getMax().doubleValue(), n.getStep().doubleValue()) {
+        }
+        if (s instanceof NumberSetting n) {
+            return new me.horse.setting.NumberSetting(name, n.getDouble(), n.getMin().doubleValue(), n.getMax().doubleValue(), n.getStep().doubleValue()) {
                 @Override public Double get() { return n.getDouble(); }
+                @Override public String format() { return n.getFormatter() != null ? n.getFormatter().transform(n) : super.format(); }
                 @Override public void set(Double v) {
+                    // some defaults sit outside their own slider, don't clamp them on load
+                    if (Math.abs(v - n.getDouble()) < 1.0E-9D) return;
                     super.set(v);
                     n.setValue(convert(n.getDefaultValue(), value));
                 }
             };
-        } else if (s instanceof ModeSetting) {
-            ModeSetting m = (ModeSetting) s;
-            List<ModeOption> options = m.getOptions();
-            String[] names = options.stream().map(ModeOption::getName).toArray(String[]::new);
-            out = new me.horse.setting.ModeSetting(m.getDisplayName(), m.getValue().getName(), names) {
+        }
+        if (s instanceof ModeSetting) {
+            ModeSetting<ModeOption> m = (ModeSetting<ModeOption>) s;
+            String[] names = m.getOptions().stream().map(ModeOption::getName).toArray(String[]::new);
+            return new me.horse.setting.ModeSetting(name, m.getValue().getName(), names) {
                 @Override public String get() { return m.getValue().getName(); }
                 @Override public void set(String v) {
                     super.set(v);
-                    for (ModeOption o : options) if (o.getName().equals(value)) m.setValue(o);
+                    for (ModeOption o : m.getOptions()) if (o.getName().equals(v)) m.setValue(o);
                 }
             };
         }
-        if (out == null) return;
-        out.visibleWhen(() -> !s.isHidden());
-        register(out);
-        if (group != null) out.setGroup(group);
+        if (s instanceof ColorSetting c) {
+            return new me.horse.setting.ColorSetting(name, c.getValue().getRGB() | 0xFF000000,
+                    0xFF435AD1, 0xFF2ACDF6, 0xFF4CD964, 0xFFFFCC33, 0xFFFF4040, 0xFFB06CFF, 0xFFFFFFFF) {
+                @Override public Integer get() { return c.getValue().getRGB() | 0xFF000000; }
+                @Override public void set(Integer v) {
+                    super.set(v);
+                    c.setValue(new Color(v & 0xFFFFFF | c.getValue().getAlpha() << 24, true));
+                }
+            };
+        }
+        if (s instanceof KeybindSetting k) {
+            Bind bind = k.getValue();
+            return new me.horse.setting.KeySetting(name, key(bind)) {
+                @Override public Integer get() { return key(bind); }
+                @Override public void set(Integer v) {
+                    super.set(v);
+                    bind(bind, v);
+                }
+            };
+        }
+        if (s instanceof StringSetting t) {
+            // several lines share one box, split by |
+            return new me.horse.setting.StringSetting(name, String.join(" | ", t.getValue())) {
+                @Override public String get() { return String.join(" | ", t.getValue()); }
+                @Override public void set(String v) {
+                    super.set(v);
+                    List<String> lines = Arrays.asList(v.split("\\s*\\|\\s*"));
+                    t.getValue().clear();
+                    t.getValue().addAll(lines.subList(0, Math.min(lines.size(), t.maxEntries)));
+                    t.fireChanged();
+                }
+            };
+        }
+        return null;
+    }
+
+    private static int key(Bind bind) {
+        for (BindKey key : bind.getKeys()) {
+            if (key instanceof KeyboardKey k) return k.keyCode;
+            if (key instanceof MouseKey m) return m.button - 100;
+        }
+        return 0;
+    }
+
+    private static void bind(Bind bind, int key) {
+        if (key(bind) == key) return;
+        bind.clearKeys();
+        if (key != 0) bind.setKey(key < 0 ? new MouseKey(key + 100) : new KeyboardKey(key));
+    }
+
+    // the engine toggles its modules from its own binds
+    @Override
+    public int getKey() {
+        return key(port.getBind());
+    }
+
+    @Override
+    public void setKey(int key) {
+        bind(port.getBind(), key);
+    }
+
+    private static me.horse.setting.Setting<?> slot(HotbarSetting hotbar, int slot) {
+        Map<String, ItemStack> items = new LinkedHashMap<>();
+        items.put("None", null);
+        for (int i = 0; i < HOTBAR.length; i++) items.put(HOTBAR[i], HotbarSetting.getStack(i));
+        return new me.horse.setting.ModeSetting("Slot " + (slot + 1), current(hotbar, slot), items.keySet().toArray(new String[0])) {
+            @Override public String get() { return current(hotbar, slot); }
+            @Override public void set(String v) {
+                super.set(v);
+                if (!items.containsKey(v)) return;
+                hotbar.getValue()[slot] = items.get(v);
+                hotbar.fireChanged();
+            }
+        };
+    }
+
+    private static String current(HotbarSetting hotbar, int slot) {
+        ItemStack stack = hotbar.getValue()[slot];
+        Integer id = stack == null ? null : HotbarSetting.getId(stack);
+        return id == null ? "None" : HOTBAR[id];
     }
 
     private static Number convert(Number like, double v) {

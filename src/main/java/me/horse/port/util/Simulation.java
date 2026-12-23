@@ -67,7 +67,8 @@ public final class Simulation extends EntitySimulation implements RotationHolder
         player.isCollided = source.isCollided;
         player.rotationYaw = source.rotationYaw;
         player.rotationPitch = source.rotationPitch;
-        if (source instanceof EntityPlayerSP && !MovementFixModule.INSTANCE.isEnabled()) {
+        if (source instanceof EntityPlayerSP && !MovementFixModule.INSTANCE.isEnabled()
+                && !me.horse.port.module.impl.movement.scaffold.SprintScaffoldModule.active()) {
             Vec2f rotation = RenderRotationTracker.getRotation();
             if (rotation != null) {
                 player.rotationYaw = rotation.x;

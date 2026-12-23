@@ -60,8 +60,7 @@ public abstract class BuilderFeature extends BuilderComponent {
 
     public static boolean canActivate() {
         if (mc.currentScreen != null) return false;
-        if (ScaffoldModule.INSTANCE.isEnabled()
-                && ScaffoldModule.INSTANCE.placeReady) return false;
+        if (ScaffoldModule.placing()) return false;
         return GameStateUtil.isActive();
     }
 

@@ -41,8 +41,7 @@ public final class AntiFireballModule extends Module {
                     || game.startTimer == null
                     || game.ended) return true;
         }
-        if (ScaffoldModule.INSTANCE.isEnabled()
-                && ScaffoldModule.INSTANCE.placeReady) return true;
+        if (ScaffoldModule.placing()) return true;
         return mc.thePlayer == null || mc.thePlayer.getHealth() <= 0.0F
                 || InventoryStateTracker.isInServersideGui()
                 || ServerTracker.INSTANCE.attackedEntity != null

@@ -1,5 +1,10 @@
 package me.horse.module;
 
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+import me.horse.port.Engine;
+import me.horse.port.bridge.PortModule;
 import me.horse.core.Core;
 import me.horse.hook.CoreBridge;
 import me.horse.core.module.modules.HUD;
@@ -23,17 +28,22 @@ public final class ModuleManager {
     private final EventBus bus;
     private final Map<Class<?>, Module> modules = new LinkedHashMap<>();
 
-    // the set Michael actually uses (his config), plus the lag modules and reach
-    private static final java.util.Set<String> KEEP = new java.util.HashSet<>(java.util.Arrays.asList(
-            "killaura", "aimassist", "autoclicker", "velocity", "reach", "hitboxes", "hitselect", "nohitdelay",
-            "backtrack", "antibot", "autoblock", "wtap", "displace", "antifireball",
-            "fakelag", "lagrange", "blink",
-            "sprint", "scaffold", "bridgeassist", "clutch", "safewalk", "noslow", "invwalk", "longjump", "timer", "stasis",
-            "fastplace", "fastmine", "speedmine", "autotool", "cheststealer", "invmanager", "antidebuff",
-            "autoblockin", "beddefender",
+    // what the menu lists by default, "Show all modules" in ClickGUI adds the rest of the engine
+    private static final Set<String> SHOWN = new HashSet<>(Arrays.asList(
+            "killaura", "aimassist", "autoclicker", "velocity", "reach", "hitboxes", "hitselect", "noclickdelay",
+            "backtrack", "antibot", "autoblock", "moreknockback", "displacement", "antifireball", "builder", "knockbackdelay",
+            "lagbreak", "fakelag", "lagrange", "blink", "inboundblink",
+            "sprint", "scaffold", "sprintscaffold", "safewalk", "clutch", "noslowdown", "inventorymove", "longjump", "gamespeed",
+            "stasis", "movementfix", "nojumpdelay",
+            "fastplace", "fastuse", "blockswap", "inventory", "antidebuff", "anticheat",
             "esp", "nametags", "bedesp", "itemesp", "trajectories", "indicators", "targethud", "nohurtcam",
             "freelook", "fullbright", "breakprogress",
             "hud", "clickgui"));
+
+    // ours that the engine covers under another name
+    private static final Set<String> REPLACED = new HashSet<>(Arrays.asList(
+            "noslow", "invwalk", "displace", "nohitdelay", "fastmine", "speedmine", "autotool", "timer", "wtap",
+            "cheststealer", "invmanager", "bridgeassist", "autoblockin", "beddefender"));
 
     public ModuleManager(EventBus bus) {
         this.bus = bus;
@@ -66,32 +76,29 @@ public final class ModuleManager {
         ).forEach(this::add);
 
         addEngineModules();
-        modules.values().removeIf(m -> !KEEP.contains(norm(m.getName())));
+        modules.values().removeIf(m -> !(m instanceof PortModule) && !SHOWN.contains(norm(m.getName())) && !covers(m));
 
         modules.values().stream()
                 .filter(Module::isEnabledByDefault)
                 .forEach(m -> m.setEnabled(true));
     }
 
-    // engine modules replace ours with the same name; ours stay where it has nothing
+    // engine modules replace ours, the ones it has nothing for stay
     private void addEngineModules() {
-        if (me.horse.port.Engine.INSTANCE == null) return;
-        java.util.Map<String, String> alias = new java.util.HashMap<>();
-        alias.put("noslow", "noslowdown");
-        alias.put("invwalk", "inventorymove");
-        alias.put("displace", "displacement");
-        alias.put("nohitdelay", "noclickdelay");
-        alias.put("fastmine", "fastuse");
-        alias.put("timer", "gamespeed");
-        for (me.horse.port.module.Module m : me.horse.port.Engine.INSTANCE.moduleManager.objects) {
-            me.horse.port.bridge.PortModule bridged = new me.horse.port.bridge.PortModule(m);
-            String key = norm(bridged.getName());
-            modules.entrySet().removeIf(e -> {
-                String n = norm(e.getValue().getName());
-                return n.equals(key) || key.equals(alias.get(n));
-            });
-            modules.put(m.getClass(), bridged);
-        }
+        if (Engine.INSTANCE == null) return;
+        List<PortModule> bridged = Engine.INSTANCE.moduleManager.objects.stream().map(PortModule::new).collect(Collectors.toList());
+        Set<String> names = bridged.stream().map(m -> norm(m.getName())).collect(Collectors.toSet());
+        modules.values().removeIf(m -> names.contains(norm(m.getName())) || REPLACED.contains(norm(m.getName())));
+        bridged.forEach(m -> modules.put(m.port.getClass(), m));
+    }
+
+    // without the engine our own versions stay
+    private static boolean covers(Module m) {
+        return Engine.INSTANCE == null && REPLACED.contains(norm(m.getName()));
+    }
+
+    public boolean isShown(Module m) {
+        return get(ClickGuiModule.class).showAll.isEnabled() || SHOWN.contains(norm(m.getName())) || covers(m);
     }
 
     private static String norm(String name) {
@@ -104,13 +111,13 @@ public final class ModuleManager {
 
     public void syncEngine() {
         for (Module m : modules.values()) {
-            if (m instanceof me.horse.port.bridge.PortModule) ((me.horse.port.bridge.PortModule) m).sync();
+            if (m instanceof PortModule) ((PortModule) m).sync();
         }
     }
 
     public void onKey(int key) {
         modules.values().stream()
-                .filter(m -> m.getKey() == key)
+                .filter(m -> m.getKey() == key && !(m instanceof PortModule))
                 .forEach(Module::toggle);
     }
 

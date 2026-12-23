@@ -13,8 +13,7 @@ public abstract class BuilderComponent implements Listener, MinecraftInstance {
 
     public boolean isEnabled() {
         if (!owner.isEnabled() || !((BuilderFeature) this).active) return false;
-        if (ScaffoldModule.INSTANCE.isEnabled()
-                && ScaffoldModule.INSTANCE.placeReady) return false;
+        if (ScaffoldModule.placing()) return false;
         return GameStateUtil.isActive();
     }
 }
