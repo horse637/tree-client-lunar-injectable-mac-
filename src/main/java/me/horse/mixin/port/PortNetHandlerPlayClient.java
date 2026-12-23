@@ -1,5 +1,10 @@
 package me.horse.mixin.port;
 
+import net.minecraft.network.play.server.S18PacketEntityTeleport;
+import net.minecraft.network.play.server.S14PacketEntity;
+import me.horse.port.util.HousingRedWoolLimiter;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.WorldClient;
 import me.horse.port.event.DisconnectTeardownEvent;
 import me.horse.port.event.EventBus;
 import me.horse.port.event.PacketAppliedEvent;
@@ -24,13 +29,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = NetHandlerPlayClient.class, priority = 1010)
 public abstract class PortNetHandlerPlayClient {
+    // the event comes before the entity lookup so it also fires for entities we don't know
+    @Redirect(method = "handleEntityVelocity", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/WorldClient;getEntityByID(I)Lnet/minecraft/entity/Entity;"))
+    private Entity tree$velocityEntity(WorldClient world, int id, S12PacketEntityVelocity packet) {
+        return PlayerPatch.on() && !NetHandlerPatch.velocityAllowed(packet) ? null : world.getEntityByID(id);
+    }
+
     @Redirect(method = "handleEntityVelocity", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/Entity;setVelocity(DDD)V"))
-    private void tree$velocity(Entity entity, double x, double y, double z, S12PacketEntityVelocity packet) {
-        if (!PlayerPatch.on()) {
-            entity.setVelocity(x, y, z);
-            return;
-        }
-        NetHandlerPatch.velocity(entity, packet);
+    private void tree$velocity(Entity entity, double x, double y, double z) {
+        entity.setVelocity(x, y, z);
+        if (PlayerPatch.on()) NetHandlerPatch.fireball(entity);
     }
 
     @Inject(method = "handleExplosion", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/PacketThreadUtil;checkThreadAndEnqueue(Lnet/minecraft/network/Packet;Lnet/minecraft/network/INetHandler;Lnet/minecraft/util/IThreadListener;)V", shift = At.Shift.AFTER), cancellable = true)
@@ -58,6 +66,32 @@ public abstract class PortNetHandlerPlayClient {
     @Inject(method = "handlePlayerPosLook", at = @At("RETURN"))
     private void tree$teleportPost(S08PacketPlayerPosLook packet, CallbackInfo ci) {
         NetHandlerPatch.teleportPost();
+    }
+
+    @Inject(method = "handleJoinGame", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/PacketThreadUtil;checkThreadAndEnqueue(Lnet/minecraft/network/Packet;Lnet/minecraft/network/INetHandler;Lnet/minecraft/util/IThreadListener;)V", shift = At.Shift.AFTER))
+    private void tree$joining(net.minecraft.network.play.server.S01PacketJoinGame packet, CallbackInfo ci) {
+        if (PlayerPatch.on()) NetHandlerPatch.ensureServer(((NetHandlerPlayClient) (Object) this).netManager);
+    }
+
+    @Redirect(method = "handleJoinGame", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/NetworkManager;sendPacket(Lnet/minecraft/network/Packet;)V"))
+    private void tree$brand(NetworkManager net, Packet<?> packet) {
+        if (PlayerPatch.on()) NetHandlerPatch.brand(net, packet);
+        else net.sendPacket(packet);
+    }
+
+    @Inject(method = "handleEntityMovement", at = @At("RETURN"))
+    private void tree$entityMoved(S14PacketEntity packet, CallbackInfo ci) {
+        if (PlayerPatch.on()) NetHandlerPatch.trackedMove(packet.getEntity(((NetHandlerPlayClient) (Object) this).clientWorldController));
+    }
+
+    @Inject(method = "handleEntityTeleport", at = @At("RETURN"))
+    private void tree$entityTeleported(S18PacketEntityTeleport packet, CallbackInfo ci) {
+        if (PlayerPatch.on()) NetHandlerPatch.trackedMove(((NetHandlerPlayClient) (Object) this).clientWorldController.getEntityByID(packet.getEntityId()));
+    }
+
+    @Inject(method = "handleBlockChange", at = @At("HEAD"), cancellable = true)
+    private void tree$blockFlood(net.minecraft.network.play.server.S23PacketBlockChange packet, CallbackInfo ci) {
+        if (PlayerPatch.on() && !Minecraft.getMinecraft().isCallingFromMinecraftThread() && !HousingRedWoolLimiter.allowBlockChange(packet)) ci.cancel();
     }
 
     @Inject(method = "handleJoinGame", at = @At("RETURN"))

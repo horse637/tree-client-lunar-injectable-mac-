@@ -13,12 +13,15 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = Entity.class, priority = 1010)
 public abstract class PortEntity {
-    @Unique private double tree$reqX, tree$reqZ, tree$startX, tree$startZ;
+    @Unique private double tree$reqX, tree$reqY, tree$reqZ;
+    @Unique private AxisAlignedBB tree$start;
+    @Unique private boolean tree$sneakEdge;
     @Unique private boolean tree$stepDone;
     @Unique private float tree$step;
 
@@ -34,9 +37,9 @@ public abstract class PortEntity {
     private void tree$move(double x, double y, double z, CallbackInfo ci) {
         Entity e = tree$self();
         tree$stepDone = false;
-        tree$startX = e.getEntityBoundingBox().minX;
-        tree$startZ = e.getEntityBoundingBox().minZ;
+        tree$start = e.getEntityBoundingBox();
         tree$reqX = x;
+        tree$reqY = y;
         tree$reqZ = z;
         if (tree$inner || !PlayerPatch.on() || !Mc.isUser(e)) return;
         double[] m = PlayerPatch.move(x, y, z);
@@ -58,17 +61,38 @@ public abstract class PortEntity {
         }
     }
 
+    @ModifyVariable(method = "moveEntity", at = @At("STORE"), ordinal = 0)
+    private boolean tree$safeWalk(boolean sneakEdge) {
+        tree$sneakEdge = sneakEdge;
+        return PlayerPatch.on() && Mc.isUser(tree$self()) ? EntityPatch.safeWalk(sneakEdge) : sneakEdge;
+    }
+
+    // the last read of the flag decides about step sounds, safe walk itself must not mute those
+    @ModifyVariable(method = "moveEntity", at = @At(value = "LOAD", ordinal = 1), ordinal = 0)
+    private boolean tree$stepSounds(boolean flag) {
+        if (!PlayerPatch.on() || !Mc.isUser(tree$self())) return flag;
+        return tree$sneakEdge && !EntityPatch.hideSneak();
+    }
+
     @Redirect(method = "moveEntity", at = @At(value = "FIELD", target = "Lnet/minecraft/entity/Entity;stepHeight:F", opcode = 180))
     private float tree$stepHeight(Entity e) {
         if (!PlayerPatch.on() || !Mc.isUser(e)) return e.stepHeight;
-        if (tree$stepDone) return tree$step;
+        if (tree$stepDone) {
+            Mc.collisionContext = true;
+            return tree$step;
+        }
         AxisAlignedBB box = e.getEntityBoundingBox();
-        double movedX = box.minX - tree$startX;
-        double movedZ = box.minZ - tree$startZ;
-        if (Math.abs(movedX - tree$reqX) < 1.0E-7 && Math.abs(movedZ - tree$reqZ) < 1.0E-7) return e.stepHeight;
+        boolean blocked = Math.abs(box.minX - tree$start.minX - tree$reqX) >= 1.0E-7 || Math.abs(box.minZ - tree$start.minZ - tree$reqZ) >= 1.0E-7;
+        boolean grounded = e.onGround || tree$reqY < 0.0D && Math.abs(box.minY - tree$start.minY - tree$reqY) >= 1.0E-7;
+        if (!blocked || !grounded) return e.stepHeight;
         tree$stepDone = true;
-        tree$step = EntityPatch.step(e.stepHeight);
+        tree$step = EntityPatch.step(e, tree$start, tree$reqX, tree$reqZ);
         return tree$step;
+    }
+
+    @Inject(method = "moveEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/Entity;resetPositionToBB()V"))
+    private void tree$stepEnd(double x, double y, double z, CallbackInfo ci) {
+        if (tree$stepDone) Mc.collisionContext = false;
     }
 
     @Inject(method = "moveFlying", at = @At("HEAD"), cancellable = true)

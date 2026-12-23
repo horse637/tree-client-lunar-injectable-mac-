@@ -1,5 +1,10 @@
 package me.horse.port.mc;
 
+import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.client.settings.GameSettings;
+import me.horse.port.module.impl.combat.displacement.DisplacementModule;
+import java.util.Map;
+import java.util.LinkedHashMap;
 import me.horse.port.Engine;
 import me.horse.port.event.CancellableInputActionStageEvent;
 import me.horse.port.event.EventBus;
@@ -75,16 +80,56 @@ public final class TickPatch {
         return userInput;
     }
 
+    private static boolean serverInventoryOpen(Minecraft mc) {
+        UserInputVerificationEvent ui = userInput(mc);
+        return ui.serverInventoryOpen != null ? ui.serverInventoryOpen
+                : preScreenOpen || (Engine.inventoryStateTracker != null && Engine.inventoryStateTracker.open);
+    }
+
+    private static final Map<KeyBinding, Integer> heldKeys = new LinkedHashMap<>();
+    private static boolean keysChecked;
+
+    // while the server thinks an inventory is open, hotbar and gui key presses wait in the queue
+    public static void holdKeys(Minecraft mc) {
+        if (keysChecked) return;
+        keysChecked = true;
+        GameSettings gs = mc.gameSettings;
+        if (serverInventoryOpen(mc)) for (KeyBinding key : gs.keyBindsHotbar) hold(key);
+        boolean noGui = Engine.inventoryStateTracker != null && Engine.inventoryStateTracker.open
+                || mc.currentScreen != null && !mc.currentScreen.allowUserInput;
+        if (noGui) {
+            hold(gs.keyBindInventory);
+            hold(gs.keyBindDrop);
+            hold(gs.keyBindChat);
+            hold(gs.keyBindCommand);
+        }
+    }
+
+    private static void hold(KeyBinding key) {
+        if (key.pressTime > 0) heldKeys.put(key, key.pressTime);
+        key.pressTime = 0;
+    }
+
+    private static void releaseKeys() {
+        keysChecked = false;
+        heldKeys.forEach((key, presses) -> key.pressTime += presses);
+        heldKeys.clear();
+    }
+
+    public static void end(Minecraft mc) {
+        postInput();
+        releaseKeys();
+        DisplacementModule displacement = DisplacementModule.INSTANCE;
+        if (displacement != null && displacement.isEnabled() && --displacement.holdTicks <= 0) displacement.releaseRotations();
+    }
+
     // runs where vanilla starts its click handling
     public static void input(Minecraft mc) {
         if (handled || mc.thePlayer == null) return;
         handled = true;
+        releaseKeys();
         UserInputVerificationEvent ui = userInput(mc);
-        boolean serverInventoryOpen = ui.serverInventoryOpen != null
-                ? ui.serverInventoryOpen
-                : preScreenOpen || (Engine.inventoryStateTracker != null && Engine.inventoryStateTracker.open);
-
-        if (!serverInventoryOpen) {
+        if (!serverInventoryOpen(mc)) {
             if (BlockBreakingFeature.INSTANCE != null && BlockBreakingFeature.INSTANCE.isActive()) BlockBreakingFeature.INSTANCE.resetHitDelay();
             if (BlockSwapModule.INSTANCE != null && BlockSwapModule.INSTANCE.isEnabled()) BlockSwapModule.INSTANCE.onTick();
             if (AutomationFeature.INSTANCE != null && AutomationFeature.INSTANCE.isActive()) AutomationFeature.INSTANCE.onTick();

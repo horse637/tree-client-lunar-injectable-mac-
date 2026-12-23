@@ -95,4 +95,13 @@ public abstract class PortEntityPlayer {
             }
         }
     }
+
+    // client side vanilla never finishes eating on its own, the pingless mode does
+    @Inject(method = "onUpdate", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/EntityLivingBase;onUpdate()V"))
+    private void tree$eatDone(CallbackInfo ci) {
+        EntityPlayer p = tree$self();
+        if (!PlayerPatch.on() || !Mc.isUser(p) || p.itemInUse == null || p.itemInUseCount != 0) return;
+        FastUseModule fu = FastUseModule.INSTANCE;
+        if (fu != null && fu.isEnabled() && fu.eating.getActiveMode() == FastUseModule.EatingMode.PINGLESS) p.onItemUseFinish();
+    }
 }

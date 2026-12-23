@@ -1,5 +1,12 @@
 package me.horse.mixin.port;
 
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.Inject;
+import net.minecraft.client.network.NetHandlerLoginClient;
+import me.horse.port.mc.PlayerPatch;
+import me.horse.port.mc.NetHandlerPatch;
+import java.net.InetAddress;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.util.concurrent.Future;
 import io.netty.util.concurrent.GenericFutureListener;
@@ -35,5 +42,16 @@ public abstract class PortNetworkManager {
     private void tree$sendWithListeners(NetworkManager net, Packet packet, GenericFutureListener[] listeners) {
         Packet out = NetPatch.send(net, packet);
         if (out != null) NetPatch.dispatch(net, out, listeners);
+    }
+
+    // server list pings come through here too, only the real connection counts
+    @Inject(method = "createNetworkManagerAndConnect", at = @At("HEAD"))
+    private static void tree$connect(InetAddress address, int port, boolean epoll, CallbackInfoReturnable<NetworkManager> cir) {
+        if (PlayerPatch.on() && Thread.currentThread().getName().startsWith("Server Connector")) NetHandlerPatch.connect(address);
+    }
+
+    @Inject(method = "setNetHandler", at = @At("HEAD"))
+    private void tree$login(INetHandler handler, CallbackInfo ci) {
+        if (PlayerPatch.on() && handler instanceof NetHandlerLoginClient) NetHandlerPatch.login((NetworkManager) (Object) this);
     }
 }

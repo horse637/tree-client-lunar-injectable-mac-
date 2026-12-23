@@ -1,5 +1,19 @@
 package me.horse.port.mc;
 
+import net.minecraft.util.Vec3;
+import net.minecraft.network.play.client.C17PacketCustomPayload;
+import net.minecraft.network.PacketBuffer;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.ServerAddress;
+import net.minecraft.client.entity.EntityPlayerSP;
+import net.minecraft.client.ClientBrandRetriever;
+import me.horse.port.util.sunshine.SunshineAnticheat;
+import me.horse.port.util.anticheat.entity.TrackedFakePlayer;
+import me.horse.port.event.ServerConnectionAttemptEvent;
+import me.horse.port.event.ClientBrandEvent;
+import java.net.InetSocketAddress;
+import java.net.InetAddress;
+import io.netty.buffer.Unpooled;
 import me.horse.port.Engine;
 import me.horse.port.event.EventBus;
 import me.horse.port.event.IncomingVelocityEvent;
@@ -22,7 +36,76 @@ import net.minecraft.world.Explosion;
 public final class NetHandlerPatch {
     private NetHandlerPatch() {}
 
-    public static void velocity(Entity entity, S12PacketEntityVelocity packet) {
+    private static String host;
+    private static int port;
+    private static ServerData server;
+
+    public static void connecting(String ip, int serverPort) {
+        host = ip;
+        port = serverPort;
+        server = Minecraft.getMinecraft().getCurrentServerData();
+        if (ServerTracker.INSTANCE != null) {
+            ServerTracker.INSTANCE.field24 = ip;
+            ServerTracker.INSTANCE.field28 = server;
+        }
+    }
+
+    // on the connector thread, right before the socket opens
+    public static void connect(InetAddress address) {
+        if (host == null) return;
+        EventBus.post(new ServerConnectionAttemptEvent(host, address, server, port));
+        disconnect();
+        Mc.sunshine = new SunshineAnticheat();
+    }
+
+    public static void local() {
+        host = null;
+        EventBus.post(new ServerConnectionAttemptEvent("localhost"));
+        Mc.sunshine = new SunshineAnticheat();
+    }
+
+    public static void login(NetworkManager net) {
+        if (ServerTracker.INSTANCE == null || ServerTracker.INSTANCE.serverState == null) return;
+        ServerTracker.INSTANCE.serverState.field32 = net;
+        if (ServerTracker.INSTANCE.serverState.field36 != null) ServerTracker.INSTANCE.serverState.field36.reset();
+    }
+
+    // something else opened the connection for us, set up the tracker from what we know
+    public static void ensureServer(NetworkManager net) {
+        if (Mc.sunshine == null) Mc.sunshine = new SunshineAnticheat();
+        if (ServerTracker.INSTANCE == null || ServerTracker.INSTANCE.serverState != null) return;
+        ServerData data = Minecraft.getMinecraft().getCurrentServerData();
+        if (Minecraft.getMinecraft().isSingleplayer() || data == null) {
+            EventBus.post(new ServerConnectionAttemptEvent("localhost"));
+        } else {
+            ServerAddress address = ServerAddress.fromString(data.serverIP);
+            InetAddress ip = net.getRemoteAddress() instanceof InetSocketAddress socket ? socket.getAddress() : null;
+            EventBus.post(new ServerConnectionAttemptEvent(address.getIP(), ip, data, address.getPort()));
+        }
+        login(net);
+    }
+
+    public static void brand(NetworkManager net, Packet<?> packet) {
+        ClientBrandEvent event = new ClientBrandEvent(ClientBrandRetriever.getClientModName());
+        String brand = event.brand;
+        EventBus.post(event);
+        // keep the packet as it was unless a module wants another brand
+        if (!event.isCancelled()) {
+            net.sendPacket(event.brand.equals(brand) ? packet
+                    : new C17PacketCustomPayload("MC|Brand", new PacketBuffer(Unpooled.buffer()).writeString(event.brand)));
+        }
+        for (C17PacketCustomPayload extra : event.packets) net.sendPacket(extra);
+    }
+
+    public static void trackedMove(Entity entity) {
+        if (!(entity instanceof EntityPlayer) || entity instanceof EntityPlayerSP) return;
+        if (ServerTracker.INSTANCE == null || ServerTracker.INSTANCE.entityTracker == null) return;
+        if (ServerTracker.INSTANCE.entityTracker.get(entity) instanceof TrackedFakePlayer fake && fake.fakePreview != null) {
+            fake.fakePreview.field12 = new Vec3(entity.posX, entity.posY, entity.posZ);
+        }
+    }
+
+    public static boolean velocityAllowed(S12PacketEntityVelocity packet) {
         IncomingVelocityEvent event = EventBus.post(new IncomingVelocityEvent(packet, false));
         KnockbackDelayModule kd = KnockbackDelayModule.INSTANCE;
         if (!event.isCancelled() && kd != null && kd.isEnabled() && Minecraft.getMinecraft().thePlayer != null) {
@@ -30,18 +113,18 @@ public final class NetHandlerPatch {
                 if (event.hasVelocity() && !event.suppressApplication && kd.isDamageValid()) kd.damageConsumed = true;
             }
         }
-        if (event.suppressApplication || event.isCancelled()) return;
-        entity.setVelocity(packet.getMotionX() / 8000.0D, packet.getMotionY() / 8000.0D, packet.getMotionZ() / 8000.0D);
-        if (entity instanceof EntityFireball && ServerTracker.INSTANCE.serverState != null
-                && ServerTracker.INSTANCE.serverState.antiCheatModel != null
-                && ServerTracker.INSTANCE.serverState.antiCheatModel.serverType == ServerType.HYPIXEL) {
-            EntityFireball fireball = (EntityFireball) entity;
-            double d0 = Math.sqrt(entity.motionX * entity.motionX + entity.motionY * entity.motionY + entity.motionZ * entity.motionZ);
-            if (d0 > 1.0E-4D) {
-                fireball.accelerationX = entity.motionX / d0 * 0.1D;
-                fireball.accelerationY = entity.motionY / d0 * 0.1D;
-                fireball.accelerationZ = entity.motionZ / d0 * 0.1D;
-            }
+        return !event.suppressApplication && !event.isCancelled();
+    }
+
+    public static void fireball(Entity entity) {
+        if (!(entity instanceof EntityFireball fireball) || ServerTracker.INSTANCE.serverState == null
+                || ServerTracker.INSTANCE.serverState.antiCheatModel == null
+                || ServerTracker.INSTANCE.serverState.antiCheatModel.serverType != ServerType.HYPIXEL) return;
+        double speed = Math.sqrt(entity.motionX * entity.motionX + entity.motionY * entity.motionY + entity.motionZ * entity.motionZ);
+        if (speed > 1.0E-4D) {
+            fireball.accelerationX = entity.motionX / speed * 0.1D;
+            fireball.accelerationY = entity.motionY / speed * 0.1D;
+            fireball.accelerationZ = entity.motionZ / speed * 0.1D;
         }
     }
 

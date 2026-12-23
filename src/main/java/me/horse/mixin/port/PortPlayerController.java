@@ -1,5 +1,8 @@
 package me.horse.mixin.port;
 
+import me.horse.port.util.anticheat.ServerTracker;
+import me.horse.port.module.impl.player.breaker.BreakerModule;
+import me.horse.port.module.impl.combat.AutoClickerModule;
 import me.horse.port.Engine;
 import me.horse.port.event.AttackEntityEvent;
 import me.horse.port.event.BlockBreakEvent;
@@ -52,11 +55,44 @@ public abstract class PortPlayerController {
         pc.curBlockDamageMP = value;
     }
 
-    @Inject(method = "onPlayerDamageBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/PlayerControllerMP;onPlayerDestroyBlock(Lnet/minecraft/util/BlockPos;Lnet/minecraft/util/EnumFacing;)Z"))
+    // three writes: the countdown, the creative break and the survival break
+    @Redirect(method = "onPlayerDamageBlock", at = @At(value = "FIELD", target = "Lnet/minecraft/client/multiplayer/PlayerControllerMP;blockHitDelay:I", opcode = 181, ordinal = 0))
+    private void tree$countdown(PlayerControllerMP pc, int value) {
+        BlockBreakingFeature breaking = BlockBreakingFeature.INSTANCE;
+        // forced tick mode counts down on its own
+        if (PlayerPatch.on() && breaking != null && breaking.isActive() && breaking.hitDelay.getValue() == BlockBreakingFeature.HitDelayMode.FORCE_TICK) return;
+        pc.blockHitDelay = value;
+    }
+
+    @Inject(method = "onPlayerDamageBlock", at = @At(value = "FIELD", target = "Lnet/minecraft/client/multiplayer/PlayerControllerMP;blockHitDelay:I", opcode = 181, ordinal = 1, shift = At.Shift.AFTER))
+    private void tree$creativeBreak(BlockPos pos, EnumFacing side, CallbackInfoReturnable<Boolean> cir) {
+        if (PlayerPatch.on()) tree$broke(pos);
+    }
+
+    @Inject(method = "onPlayerDamageBlock", at = @At(value = "FIELD", target = "Lnet/minecraft/client/multiplayer/PlayerControllerMP;blockHitDelay:I", opcode = 181, ordinal = 2, shift = At.Shift.AFTER))
     private void tree$broken(BlockPos pos, EnumFacing side, CallbackInfoReturnable<Boolean> cir) {
         if (!PlayerPatch.on()) return;
         ((PlayerControllerMP) (Object) this).tree$blockBreakingTicks = 0;
         tree$broke(pos);
+    }
+
+    // swapping items normally restarts the break
+    @Inject(method = "isHittingPosition", at = @At("RETURN"), cancellable = true)
+    private void tree$keepBreaking(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
+        if (!PlayerPatch.on() || cir.getReturnValue() || !pos.equals(((PlayerControllerMP) (Object) this).currentBlock)) return;
+        BreakerModule breaker = BreakerModule.INSTANCE;
+        BlockBreakingFeature breaking = BlockBreakingFeature.INSTANCE;
+        if (breaker != null && breaker.isEnabled() && breaker.handler != null && breaker.handler.target != null && pos.equals(breaker.handler.target.pos)
+                || breaking != null && breaking.isActive() && breaking.noSwapReset.isEnabled() && !breaking.noSwapReset.isHidden()) {
+            cir.setReturnValue(true);
+        }
+    }
+
+    @Inject(method = "windowClick", at = @At("HEAD"))
+    private void tree$windowClick(int window, int slot, int button, int mode, EntityPlayer player, CallbackInfoReturnable<ItemStack> cir) {
+        AutoClickerModule clicker = AutoClickerModule.INSTANCE;
+        if (PlayerPatch.on() && clicker != null && clicker.isEnabled() && clicker.handlingMouseInput
+                && ServerTracker.INSTANCE != null && ServerTracker.INSTANCE.field56 != null) ServerTracker.INSTANCE.field56.highlight(slot);
     }
 
     @Inject(method = "updateController", at = @At("HEAD"))

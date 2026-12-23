@@ -1,5 +1,7 @@
 package me.horse.mixin.port;
 
+import net.minecraft.world.WorldSettings;
+import me.horse.port.mc.NetHandlerPatch;
 import me.horse.port.event.EventBus;
 import me.horse.port.event.GameLoopEvent;
 import me.horse.port.event.GuiClosedEvent;
@@ -95,7 +97,7 @@ public abstract class PortMinecraft {
 
     @Inject(method = "runTick", at = @At("RETURN"))
     private void tree$tickEnd(CallbackInfo ci) {
-        if (PlayerPatch.on()) TickPatch.postInput();
+        if (PlayerPatch.on()) TickPatch.end(tree$self());
         TickPatch.handled = false;
     }
 
@@ -130,5 +132,15 @@ public abstract class PortMinecraft {
     @Inject(method = "setDimensionAndSpawnPlayer", at = @At("HEAD"))
     private void tree$dimension(int dimension, CallbackInfo ci) {
         if (PlayerPatch.on()) TickPatch.worldReset();
+    }
+
+    @Inject(method = "runTick", at = @At(value = "FIELD", target = "Lnet/minecraft/client/settings/GameSettings;keyBindsHotbar:[Lnet/minecraft/client/settings/KeyBinding;", opcode = 180, ordinal = 0))
+    private void tree$holdKeys(CallbackInfo ci) {
+        if (PlayerPatch.on()) TickPatch.holdKeys(tree$self());
+    }
+
+    @Inject(method = "launchIntegratedServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;loadWorld(Lnet/minecraft/client/multiplayer/WorldClient;)V", ordinal = 0, shift = At.Shift.AFTER))
+    private void tree$singleplayer(String folder, String name, WorldSettings settings, CallbackInfo ci) {
+        if (PlayerPatch.on()) NetHandlerPatch.local();
     }
 }

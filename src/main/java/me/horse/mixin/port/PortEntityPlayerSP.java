@@ -2,6 +2,8 @@ package me.horse.mixin.port;
 
 import me.horse.port.mc.PlayerPatch;
 import net.minecraft.client.entity.EntityPlayerSP;
+import net.minecraft.client.network.NetHandlerPlayClient;
+import net.minecraft.network.Packet;
 import net.minecraft.util.BlockPos;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -40,6 +42,24 @@ public abstract class PortEntityPlayerSP {
     @Inject(method = "onLivingUpdate", at = @At("HEAD"))
     private void tree$livingHead(CallbackInfo ci) {
         if (PlayerPatch.on()) PlayerPatch.livingHead(tree$self());
+    }
+
+    // hooked at the call, not inside MovementInputFromOptions, since other mods replace that whole method
+    @Inject(method = "onLivingUpdate", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/MovementInput;updatePlayerMoveState()V", shift = At.Shift.AFTER))
+    private void tree$input(CallbackInfo ci) {
+        if (PlayerPatch.on()) PlayerPatch.movementInput(tree$self().movementInput);
+    }
+
+    // riding skips onUpdateWalkingPlayer, so its two packets carry the motion events
+    @Redirect(method = "onUpdate", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/network/NetHandlerPlayClient;addToSendQueue(Lnet/minecraft/network/Packet;)V", ordinal = 0))
+    private void tree$ridingLook(NetHandlerPlayClient net, Packet<?> packet) {
+        if (PlayerPatch.on()) PlayerPatch.ridingMotion(tree$self());
+        else net.addToSendQueue(packet);
+    }
+
+    @Redirect(method = "onUpdate", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/network/NetHandlerPlayClient;addToSendQueue(Lnet/minecraft/network/Packet;)V", ordinal = 1))
+    private void tree$ridingInput(NetHandlerPlayClient net, Packet<?> packet) {
+        if (!PlayerPatch.on()) net.addToSendQueue(packet);
     }
 
     @Inject(method = "onLivingUpdate", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/entity/EntityPlayerSP;getFoodStats()Lnet/minecraft/util/FoodStats;", ordinal = 0))

@@ -1,5 +1,7 @@
 package me.horse.mixin.port;
 
+import me.horse.port.mc.EntityPatch;
+import me.horse.port.event.ViewBobbingEvent;
 import me.horse.port.event.BlockRaytraceEvent;
 import me.horse.port.event.EventBus;
 import me.horse.port.mc.EntityRendererPatch;
@@ -87,8 +89,44 @@ public abstract class PortEntityRenderer {
         return entity.rayTrace(reach, partialTicks);
     }
 
-    @ModifyVariable(method = "getMouseOver", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/PlayerControllerMP;extendedReach()Z"), name = "d0")
+    @ModifyVariable(method = "getMouseOver", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/PlayerControllerMP;extendedReach()Z"), ordinal = 0)
     private double tree$entityReach(double reach) {
         return ReachModule.INSTANCE != null ? ReachModule.INSTANCE.getReach(reach) : reach;
+    }
+
+    // safe walk sneaks for you, the camera shouldn't bob down with it
+    @Redirect(method = "orientCamera", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/Entity;getEyeHeight()F"))
+    private float tree$eyeHeight(Entity entity) {
+        float height = PlayerPatch.on() ? EntityPatch.cameraEyeHeight(entity) : 0.0F;
+        return height > 0.0F ? height : entity.getEyeHeight();
+    }
+
+    @Unique private int tree$hand;
+
+    @Inject(method = "renderHand(FIZZZ)V", at = @At("HEAD"))
+    private void tree$handStart(float partialTicks, int pass, boolean item, boolean overlay, boolean translucent, CallbackInfo ci) {
+        tree$hand++;
+    }
+
+    @Inject(method = "renderHand(FIZZZ)V", at = @At("RETURN"))
+    private void tree$handEnd(float partialTicks, int pass, boolean item, boolean overlay, boolean translucent, CallbackInfo ci) {
+        tree$hand--;
+    }
+
+    // plain minecraft without optifine only has this one
+    @Inject(method = "renderHand(FI)V", at = @At("HEAD"))
+    private void tree$plainHandStart(float partialTicks, int pass, CallbackInfo ci) {
+        tree$hand++;
+    }
+
+    @Inject(method = "renderHand(FI)V", at = @At("RETURN"))
+    private void tree$plainHandEnd(float partialTicks, int pass, CallbackInfo ci) {
+        tree$hand--;
+    }
+
+    @Inject(method = "setupViewBobbing", at = @At("HEAD"), cancellable = true)
+    private void tree$bobbing(float partialTicks, CallbackInfo ci) {
+        if (!PlayerPatch.on()) return;
+        if (EventBus.post(new ViewBobbingEvent(tree$hand > 0 ? ViewBobbingEvent.Type.ARM : ViewBobbingEvent.Type.WORLD)).isCancelled()) ci.cancel();
     }
 }

@@ -1,5 +1,8 @@
 package me.horse.port.mc;
 
+import me.horse.port.module.impl.movement.SafeWalkModule;
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.AxisAlignedBB;
 import me.horse.port.event.EventBus;
 import me.horse.port.event.JumpEligibilityEvent;
 import me.horse.port.event.JumpEvent;
@@ -126,8 +129,26 @@ public final class EntityPatch {
         return new double[] {x * event.horizontalDamping, y * event.verticalDamping, z * event.horizontalDamping};
     }
 
-    public static float step(float stepHeight) {
-        StepHeightEvent event = EventBus.post(new StepHeightEvent(stepHeight));
-        return event.enabled ? event.stepHeight : 0.0F;
+    public static boolean safeWalk(boolean sneakEdge) {
+        return EventBus.post(new me.horse.port.event.SafeWalkEvent(sneakEdge)).safeWalk;
+    }
+
+    public static boolean hideSneak() {
+        SafeWalkModule safe = SafeWalkModule.INSTANCE;
+        return safe != null && safe.shouldHideSneakAnimation();
+    }
+
+    // eye height the camera should use, or 0 to leave it alone
+    public static float cameraEyeHeight(Entity e) {
+        SafeWalkModule safe = SafeWalkModule.INSTANCE;
+        boolean hide = e == Minecraft.getMinecraft().thePlayer && e.isSneaking() && !((EntityLivingBase) e).isPlayerSleeping()
+                && safe != null && (safe.isEnabled() || safe.cooldown != null) && safe.shouldHideSneakAnimation();
+        return hide ? 1.62F : 0.0F;
+    }
+
+    public static float step(Entity e, AxisAlignedBB start, double x, double z) {
+        StepHeightEvent event = EventBus.post(new StepHeightEvent(e.stepHeight));
+        if (event.enabled || event.stepHeight <= 0.0F) return event.stepHeight;
+        return Mc.collidingBoxes(e.worldObj, e, start.addCoord(x, event.stepHeight, z), true, true).isEmpty() ? 0.0F : event.stepHeight;
     }
 }

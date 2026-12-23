@@ -147,7 +147,7 @@ public abstract class MixinEntityRenderer {
         return range;
     }
 
-    @ModifyVariable(method = "getMouseOver", at = @At("STORE"), name = "d0")
+    @ModifyVariable(method = "getMouseOver", at = @At("STORE"), ordinal = 0)
     private double modifyRaytraceRange(double range) {
         if (Core.eventManager != null) {
             RaytraceEvent event = new RaytraceEvent(range);

@@ -78,7 +78,10 @@ public final class NetPatch {
             return;
         }
         AtomicReference<PacketTransform> ref = new AtomicReference<>(IDENTITY);
-        Runnable action = () -> write(net, ref, packet, listeners);
+        Runnable action = () -> {
+            if (net.channel.eventLoop().inEventLoop()) write(net, ref, packet, listeners);
+            else net.channel.eventLoop().execute(() -> write(net, ref, packet, listeners));
+        };
         if (Engine.outboundPacketQueue != null) {
             Engine.outboundPacketQueue.offer(packet, action, ref, null);
         } else {

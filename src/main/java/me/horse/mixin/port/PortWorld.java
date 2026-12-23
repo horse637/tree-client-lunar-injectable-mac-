@@ -1,5 +1,8 @@
 package me.horse.mixin.port;
 
+import me.horse.port.event.EntityPreUpdateEvent;
+import me.horse.port.util.SimulationPlayer;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.List;
 import me.horse.port.event.CollisionBoxesEvent;
 import me.horse.port.event.EventBus;
@@ -20,5 +23,17 @@ public abstract class PortWorld {
         if (PlayerPatch.on() && Mc.collisionEvents && entity != null && Mc.isUser(entity)) {
             EventBus.post(new CollisionBoxesEvent(cir.getReturnValue()));
         }
+    }
+
+    @Inject(method = "getCollidingBoundingBoxes", at = @At("RETURN"))
+    private void tree$simulatedBox(Entity entity, AxisAlignedBB bb, CallbackInfoReturnable<List<AxisAlignedBB>> cir) {
+        if (!(entity instanceof SimulationPlayer)) return;
+        AxisAlignedBB extra = ((SimulationPlayer) entity).field692;
+        if (extra != null && extra.intersectsWith(bb)) cir.getReturnValue().add(extra);
+    }
+
+    @Inject(method = "updateEntity", at = @At("HEAD"))
+    private void tree$entityUpdate(Entity entity, CallbackInfo ci) {
+        if (PlayerPatch.on()) EventBus.post(new EntityPreUpdateEvent(entity));
     }
 }

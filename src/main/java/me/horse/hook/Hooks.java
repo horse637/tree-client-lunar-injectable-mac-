@@ -1,5 +1,8 @@
 package me.horse.hook;
 
+import me.horse.port.event.EventBus;
+import me.horse.port.event.KeyBindingUpdateEvent;
+import me.horse.port.mc.PlayerPatch;
 import me.horse.Tree;
 import me.horse.event.impl.FrameEvent;
 import me.horse.event.impl.KeyEvent;
@@ -69,6 +72,7 @@ public final class Hooks {
         boolean ingame = mc.currentScreen == null;
         for (int key = 1; key < down.length; key++) {
             boolean now = Keyboard.isKeyDown(key);
+            if (now && !down[key] && ingame && PlayerPatch.on()) EventBus.post(new KeyBindingUpdateEvent(key));
             if (now && !down[key] && ingame && !Tree.get().getEventBus().post(new KeyEvent(key)).isCancelled()) {
                 Tree.get().getModuleManager().onKey(key);
             }
